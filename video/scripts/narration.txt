@@ -1,0 +1,20 @@
+BASICS — 90-SECOND PRODUCT DEMONSTRATION NARRATION SCRIPT
+============================================================
+
+[SCENE 1 — OPENING | 00:00 - 00:08]
+Static signs stay frozen when smoke or floodwater spreads, sending crowds straight into blocked doors and bottlenecks.
+
+[SCENE 2 — INTRODUCTION | 00:08 - 00:20]
+BASICS — the Bi-Layer Automata and Shortest-path Intelligent Crowd Simulator — adapts escape routes dynamically inside one offline tool for drills and planning.
+
+[SCENE 3 — COMPUTATIONAL ARCHITECTURE | 00:20 - 00:43]
+Its engine connects four stages: stage one models fire smoke and flood depth across a grid. Stage two guides up to four hundred walkers smoothly through congestion fields. Stage three updates Dijkstra paths from open exits, while computer vision maps sketches into grids.
+
+[SCENE 4 — LIVE DEMONSTRATION | 00:43 - 01:00]
+Planners can inject hazards, close exit doors mid-run, and watch streams divert instantly. Split-screen compares static signage beside dynamic routing across schools and coastal wards.
+
+[SCENE 5 — EVALUATION & APPLICATIONS | 01:00 - 01:15]
+Across one hundred paired trials per layout, BASICS cut escape times by fifty-two to sixty-five percent in under half a millisecond — aiding signage audits, drills, and flood readiness.
+
+[SCENE 6 — CLOSING | 01:15 - 01:30]
+Built for schools, civic halls, transit hubs, and coordinators offline on any tablet or phone. Explore the platform at basics-escape dot vercel dot app.

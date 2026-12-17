@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>BASICS — Bi-Layer Automata &amp; Shortest-Path Intelligent Crowd Simulator</title>
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "IBM Plex Sans";
+        font-weight: 400;
+        font-style: normal;
+        src: url("assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "IBM Plex Sans";
+        font-weight: 500;
+        font-style: normal;
+        src: url("assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "IBM Plex Sans";
+        font-weight: 600;
+        font-style: normal;
+        src: url("assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "IBM Plex Sans";
+        font-weight: 700;
+        font-style: normal;
+        src: url("assets/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-weight: 400;
+        font-style: normal;
+        src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-weight: 500;
+        font-style: normal;
+        src: url("assets/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-weight: 600;
+        font-style: normal;
+        src: url("assets/fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2");
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #faf7ee;
+        font-family: "IBM Plex Sans", sans-serif;
+        color: #111e3b;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #faf7ee;
+      }
+      .scene-slot {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="basics_demo"
+      data-start="0"
+      data-duration="90"
+      data-width="1920"
+      data-height="1080"
+      data-fps="30"
+    >
+      <div
+        id="opening"
+        class="clip scene-slot"
+        data-composition-id="opening"
+        data-start="0"
+        data-duration="8"
+        data-composition-src="scenes/opening/index.html"
+        data-track-index="0"
+        data-track-kind="graphics"
+        style="z-index: 1;"
+      ></div>
+      <div
+        id="introduction"
+        class="clip scene-slot"
+        data-composition-id="introduction"
+        data-start="8"
+        data-duration="12"
+        data-composition-src="scenes/introduction/index.html"
+        data-track-index="0"
+        data-track-kind="graphics"
+        style="z-index: 2;"
+      ></div>
+      <div
+        id="architecture"
+        class="clip scene-slot"
+        data-composition-id="architecture"
+        data-start="20"
+        data-duration="23"
+        data-composition-src="scenes/architecture/index.html"
+        data-track-index="0"
+        data-track-kind="graphics"
+        style="z-index: 3;"
+      ></div>
+      <div
+        id="demonstration"
+        class="clip scene-slot"
+        data-composition-id="demonstration"
+        data-start="43"
+        data-duration="17"
+        data-composition-src="scenes/demonstration/index.html"
+        data-track-index="0"
+        data-track-kind="graphics"
+        style="z-index: 4;"
+      ></div>
+      <div
+        id="evaluation"
+        class="clip scene-slot"
+        data-composition-id="evaluation"
+        data-start="60"
+        data-duration="15"
+        data-composition-src="scenes/evaluation/index.html"
+        data-track-index="0"
+        data-track-kind="graphics"
+        style="z-index: 5;"
+      ></div>
+      <div
+        id="closing"
+        class="clip scene-slot"
+        data-composition-id="closing"
+        data-start="75"
+        data-duration="15"
+        data-composition-src="scenes/closing/index.html"
+        data-track-index="0"
+        data-track-kind="graphics"
+        style="z-index: 6;"
+      ></div>
+
+      <div
+        id="captions"
+        class="clip scene-slot"
+        data-composition-id="captions"
+        data-start="0"
+        data-duration="90"
+        data-composition-src="scenes/captions/index.html"
+        data-track-index="1"
+        data-track-kind="captions"
+        style="z-index: 20; pointer-events: none;"
+      ></div>
+
+      <audio
+        id="voiceover"
+        class="clip"
+        src="assets/voice/voiceover.wav"
+        data-start="0"
+        data-duration="90"
+        data-volume="1"
+        data-track-index="2"
+      ></audio>
+      <audio
+        id="bgm"
+        class="clip"
+        src="assets/music/documentary_underscore.wav"
+        data-start="0"
+        data-duration="90"
+        data-volume="0.14"
+        data-fade-in="1.2"
+        data-fade-out="2.5"
+        data-track-index="3"
+      ></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const rootTl = gsap.timeline({ paused: true });
+      rootTl.set("#root", { opacity: 1 }, 0);
+      rootTl.to("#root", { opacity: 1, duration: 90 }, 0);
+      window.__timelines["basics_demo"] = rootTl;
+      rootTl.seek(0);
+    </script>
+  </body>
+</html>

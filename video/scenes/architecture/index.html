@@ -1,0 +1,243 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 400;
+      src: url("assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 500;
+      src: url("assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 600;
+      src: url("assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 700;
+      src: url("assets/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-weight: 500;
+      src: url("assets/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #faf7ee;
+      font-family: "IBM Plex Sans", sans-serif;
+      color: #111e3b;
+      overflow: hidden;
+    }
+    .ar-subtle-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(21, 38, 65, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(21, 38, 65, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .ar-head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 44px;
+      border-bottom: 1px solid rgba(21, 38, 65, 0.16);
+      padding-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ar-h1 {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #111e3b;
+    }
+    .ar-caption-inline {
+      font-size: 28px;
+      color: #243456;
+    }
+    .ar-grid {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 132px;
+      bottom: 168px;
+      display: grid;
+      grid-template-columns: 700px 1fr;
+      gap: 52px;
+      align-items: stretch;
+    }
+    .ar-spine {
+      position: relative;
+      padding-left: 28px;
+      border-left: 2px solid rgba(21, 38, 65, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    .ar-marker {
+      position: absolute;
+      left: -3px;
+      top: 14px;
+      width: 4px;
+      height: 120px;
+      background: #15803d;
+    }
+    .ar-step {
+      opacity: 0.42;
+      padding: 12px 0;
+    }
+    .ar-step-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #111e3b;
+      margin-bottom: 4px;
+    }
+    .ar-step-desc {
+      font-size: 28px;
+      line-height: 1.32;
+      color: #243456;
+      margin-bottom: 6px;
+    }
+    .ar-formula {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #15803d;
+      font-weight: 500;
+    }
+    .ar-media {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid rgba(21, 38, 65, 0.16);
+      border-radius: 10px;
+      box-shadow: 0 22px 54px rgba(17, 30, 59, 0.08);
+      overflow: hidden;
+    }
+    .ar-media-label {
+      position: absolute;
+      left: 24px;
+      top: 20px;
+      z-index: 8;
+      background: rgba(17, 30, 59, 0.9);
+      color: #faf7ee;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 28px;
+      font-weight: 500;
+    }
+  </style>
+
+  <div id="root" data-composition-id="architecture" data-width="1920" data-height="1080">
+    <div class="ar-subtle-grid"></div>
+
+    <div id="ar-head" class="ar-head" data-hold>
+      <h2 class="ar-h1">Four synchronized stages</h2>
+      <div class="ar-caption-inline">60x40 spatial grid &middot; sub-millisecond updates</div>
+    </div>
+
+    <div class="ar-grid">
+      <div class="ar-spine">
+        <div id="ar-marker" class="ar-marker"></div>
+
+        <div id="ar-st1" class="ar-step">
+          <div class="ar-step-title">Stage 1: Hazard cellular automata</div>
+          <div class="ar-step-desc">Evolves fire smoke or elevation-driven floodwater across cells.</div>
+          <div class="ar-formula" data-layout-ignore>h(t+1) = clamp(h + R - d + runoff)</div>
+        </div>
+
+        <div id="ar-st2" class="ar-step">
+          <div class="ar-step-title">Stage 2: Potential field crowd</div>
+          <div class="ar-step-desc">Steers up to 400 walkers across 8 directions with congestion repulsion.</div>
+          <div class="ar-formula" data-layout-ignore>Phi = Phi_exit + a*Phi_haz + b*Phi_crowd</div>
+        </div>
+
+        <div id="ar-st3" class="ar-step">
+          <div class="ar-step-title">Stage 3: Dynamic Dijkstra routing</div>
+          <div class="ar-step-desc">Recalculates shortest safe paths from every open exit every 5 ticks.</div>
+          <div class="ar-formula" data-layout-ignore>w = dist + lambda*h + mu*density</div>
+        </div>
+
+        <div id="ar-st4" class="ar-step">
+          <div class="ar-step-title">Stage 4: Floorplan vision scan</div>
+          <div class="ar-step-desc">Converts floorplan images into verified simulation maps offline.</div>
+          <div class="ar-formula" data-layout-ignore>360x240 shadow-safe CV + BFS</div>
+        </div>
+      </div>
+
+      <div id="ar-media" class="ar-media" data-hold>
+
+        <video
+          id="ar-v1"
+          class="clip"
+          src="assets/recordings/clip_vercel_live_docs.mp4"
+          data-start="0"
+          data-duration="6.2"
+          data-media-start="2.2"
+          data-track-index="0"
+          muted
+          playsinline
+          style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;"
+        ></video>
+
+        <video
+          id="ar-v2"
+          class="clip"
+          src="assets/recordings/clip_crowd_vectors.mp4"
+          data-start="6.2"
+          data-duration="9.8"
+          data-media-start="0.5"
+          data-track-index="1"
+          muted
+          playsinline
+          style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;"
+        ></video>
+
+        <img
+          id="ar-i4"
+          class="clip"
+          src="assets/screenshots/basics-cv-scanner.png"
+          data-start="16.0"
+          data-duration="7.0"
+          data-track-index="2"
+          data-hold
+          alt="Offline Floorplan Computer Vision Scanner"
+          style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; background: #ffffff;"
+        />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#ar-head", { opacity: 0.9, y: -6 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0);
+
+    // Stage 1 (0.2s)
+    tl.fromTo("#ar-st1", { opacity: 0.42 }, { opacity: 1, duration: 0.35 }, 0.2);
+
+    // Stage 2 (6.2s matches scene_3b audio start at 26.33s global = 6.33s local)
+    tl.to("#ar-st1", { opacity: 0.48, duration: 0.3 }, 6.1);
+    tl.fromTo("#ar-st2", { opacity: 0.42 }, { opacity: 1, duration: 0.35 }, 6.2);
+    tl.to("#ar-marker", { y: 196, duration: 0.45, ease: "expo.out" }, 6.2);
+
+    // Stage 3 (11.2s matches scene_3c global 31.25s = 11.25s local)
+    tl.to("#ar-st2", { opacity: 0.48, duration: 0.3 }, 11.1);
+    tl.fromTo("#ar-st3", { opacity: 0.42 }, { opacity: 1, duration: 0.35 }, 11.2);
+    tl.to("#ar-marker", { y: 392, duration: 0.45, ease: "expo.out" }, 11.2);
+
+    // Stage 4 Floorplan Vision (16.0s)
+    tl.to("#ar-st3", { opacity: 0.48, duration: 0.3 }, 15.9);
+    tl.fromTo("#ar-st4", { opacity: 0.42 }, { opacity: 1, duration: 0.35 }, 16.0);
+    tl.to("#ar-marker", { y: 588, duration: 0.45, ease: "expo.out" }, 16.0);
+
+    window.__timelines["architecture"] = tl;
+    tl.seek(0);
+  </script>
+</template>

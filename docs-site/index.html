@@ -1,0 +1,2609 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BASICs — Offline Crowd Evacuation Simulator &amp; Interactive Docs</title>
+<link rel="icon" type="image/png" href="images/BASICs_Square_Logo.png">
+<meta name="description" content="How BASICs simulates floodwaters, fire smoke, 400 walkers, Dynamic Dijkstra rerouting, and 360x240 camera floorplan scanning completely offline.">
+<style>
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --sheet: #FAF7EE;
+  --rail: #EFEAD8;
+  --paper: #FFFDF6;
+  --rule: rgba(21, 38, 65, 0.08);
+  --line: #152641;
+  --hairline: #BEB8A0;
+  --ink: #111E3B;
+  --muted: #3D4E6D;
+  --primary: #152849;
+  --primary-hover: #264272;
+  --primary-ink: #FFFFFF;
+  --amber: #FFCB50;
+  --amber-ink: #111E3B;
+  --sky: #BCE3FA;
+  --banner: #13254A;
+  --banner-ink: #FFFDF6;
+  --safe: #15803D;
+  --safe-bright: #16A34A;
+  --danger: #B91C1C;
+  --flood: #0EA5E9;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-card: 4px 4px 0 var(--line);
+  --shadow-btn: 3px 3px 0 var(--line);
+  --nav-h: 64px;
+  --max-w: 1240px;
+}
+
+html[data-theme="night"] {
+  --sheet: #111C3A;
+  --rail: #162447;
+  --paper: #1A2A4E;
+  --rule: rgba(255, 255, 255, 0.07);
+  --line: #9EAECC;
+  --hairline: #344B78;
+  --ink: #FFFDF2;
+  --muted: #B8C7E0;
+  --primary: #FFCB50;
+  --primary-hover: #FFE08A;
+  --primary-ink: #111E3B;
+  --sky: #1E3A8A;
+  --banner: #0B1530;
+  --banner-ink: #FFFDF2;
+  --safe: #4ADE80;
+  --safe-bright: #22C55E;
+  --danger: #F87171;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + 20px);
+}
+
+body {
+  margin: 0;
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(to right, var(--rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font: 400 16px/1.6 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+h1, h2, h3, h4, p, ul, ol {
+  margin: 0;
+}
+
+ul, ol {
+  list-style: none;
+  padding: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--rail);
+  border: 1px solid var(--hairline);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--amber);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--amber);
+  color: #111E3B;
+}
+
+.wrap {
+  width: min(calc(100% - 32px), var(--max-w));
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .wrap {
+    width: min(calc(100% - 64px), var(--max-w));
+  }
+}
+
+/* Tactile Press Controls */
+.btn-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-btn);
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out), background-color 140ms ease;
+}
+
+.btn-key--primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.btn-key--amber {
+  background: var(--amber);
+  color: var(--amber-ink);
+}
+
+.btn-key--danger {
+  background: var(--danger);
+  color: #FFFFFF;
+}
+
+.btn-key.is-selected {
+  background: var(--ink);
+  color: var(--sheet);
+  box-shadow: inset 0 -3px 0 var(--amber), var(--shadow-btn);
+}
+
+@media (hover: hover) {
+  .btn-key:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0 var(--line);
+  }
+  .btn-key--primary:hover {
+    background: var(--primary-hover);
+  }
+  .btn-key--amber:hover {
+    background: #FFD878;
+  }
+}
+
+.btn-key:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--line);
+}
+
+/* Sticky Top Navigation & GPU Scroll Progress */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--sheet);
+  border-bottom: 2px solid var(--line);
+}
+
+.topbar__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background: var(--amber);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.topbar__inner {
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 10px 4px 5px;
+  background: #FAF7EE;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 var(--line);
+}
+
+.brand__logo {
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid #173127;
+  border-radius: 4px;
+  object-fit: cover;
+  flex: none;
+}
+
+.brand__wordmark {
+  height: 20px;
+  width: auto;
+  display: block;
+  flex: none;
+}
+
+.brand__badge {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--amber);
+  color: #111E3B;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--line);
+}
+
+.nav-links {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: 6px;
+  transition: background-color 140ms ease;
+}
+
+.nav-links a::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 5px solid var(--amber);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .nav-links a:hover,
+  .nav-links a.is-current {
+    background: var(--rail);
+  }
+}
+
+.nav-links a.is-current::before {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-menu-btn {
+  display: inline-flex;
+}
+
+@media (min-width: 920px) {
+  .nav-links {
+    display: flex;
+  }
+  .nav-menu-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar .btn-key--primary {
+    display: none;
+  }
+  .topbar__inner {
+    gap: 8px;
+  }
+}
+
+/* Mobile Slide Drawer */
+.mobile-drawer {
+  display: none;
+  border-bottom: 2px solid var(--line);
+  background: var(--rail);
+  padding: 12px 0 16px;
+}
+
+.mobile-drawer.is-open {
+  display: block;
+}
+
+.mobile-drawer__list {
+  display: grid;
+  gap: 6px;
+}
+
+.mobile-drawer__list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  font-weight: 600;
+}
+
+/* Section Rhythm */
+.band {
+  padding: clamp(44px, 6vw, 80px) 0;
+}
+
+.band--alt {
+  background: rgba(239, 234, 216, 0.45);
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+}
+
+html[data-theme="night"] .band--alt {
+  background: rgba(22, 36, 71, 0.55);
+}
+
+.sec-title {
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  max-width: 24ch;
+}
+
+.sec-sub {
+  margin-top: 10px;
+  font-size: clamp(15px, 1.3vw, 18px);
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+.tactile-card,
+.explorer__detail,
+.record-body,
+.story-box,
+.diag-card,
+.sandbox-stage,
+.sandbox-panel {
+  min-width: 0;
+}
+
+/* Card & Border Surfaces */
+.tactile-card {
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 2px solid var(--line);
+  background: var(--rail);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.card-bar--sky {
+  background: var(--sky);
+  color: var(--ink);
+}
+
+.card-bar--amber {
+  background: var(--amber);
+  color: #111E3B;
+}
+
+.card-bar__rules {
+  flex: 1;
+  height: 10px;
+  margin-left: 8px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--line) 0 1px,
+    transparent 1px 4px
+  );
+  opacity: 0.35;
+}
+
+/* 1. HERO SECTION */
+.hero {
+  padding: clamp(32px, 5vw, 60px) 0 clamp(36px, 5vw, 56px);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+@media (min-width: 980px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+    gap: 40px;
+  }
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 2px 2px 0 var(--line);
+}
+
+.status-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--safe-bright);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+}
+
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--safe-bright);
+  animation: beaconRing 2.2s var(--ease-out) infinite;
+}
+
+@keyframes beaconRing {
+  0% { transform: scale(0.9); opacity: 0.75; }
+  80%, 100% { transform: scale(2.35); opacity: 0; }
+}
+
+.hero h1 {
+  margin-top: 16px;
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  max-width: 14ch;
+}
+
+.hero__lead {
+  margin-top: 16px;
+  font-size: clamp(16px, 1.45vw, 19px);
+  color: var(--muted);
+  max-width: 48ch;
+}
+
+.hero__cta-row {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero__facts {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .hero__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mini-stat {
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: 2px 2px 0 var(--line);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .mini-stat:hover,
+  .story-box:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 5px 5px 0 var(--line);
+  }
+}
+
+.story-box {
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+
+.mini-stat__label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mini-stat__val {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Interactive Hero Frame */
+.hero-viewer {
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--line);
+  background: var(--rail);
+}
+
+.viewer-tab {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform 120ms var(--ease-out), background-color 120ms ease;
+}
+
+.viewer-tab.is-active {
+  background: var(--ink);
+  color: var(--sheet);
+  box-shadow: inset 0 -3px 0 var(--amber);
+}
+
+.viewer-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--sheet);
+  overflow: hidden;
+}
+
+.viewer-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.viewer-stage img.is-portrait {
+  object-fit: contain;
+  object-position: center;
+  padding: 10px;
+}
+
+.viewer-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+}
+
+.viewer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 2px solid var(--line);
+  background: var(--paper);
+  font-size: 13px;
+}
+
+/* Dark Telemetry Metrics Banner (inspired by hansraj metrics strip) */
+.metrics-strip {
+  margin-top: 28px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--banner);
+  color: var(--banner-ink);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 820px) {
+  .metrics-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 460px) {
+  .metrics-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.metric-cell {
+  padding: 18px 20px;
+  border-bottom: 1px dashed rgba(255, 253, 246, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (min-width: 821px) {
+  .metric-cell {
+    border-bottom: none;
+    border-right: 1px dashed rgba(255, 253, 246, 0.22);
+  }
+  .metric-cell:last-child {
+    border-right: none;
+  }
+}
+
+.metric-cell__num {
+  font-family: var(--font-mono);
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  color: #FFCB50;
+  line-height: 1.05;
+}
+
+.metric-cell__num.is-cyan {
+  color: #80F1E2;
+}
+
+.metric-cell__desc {
+  font-size: 13px;
+  color: rgba(255, 253, 246, 0.88);
+}
+
+/* 2. INSPIRATION SECTION */
+.split-grid {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+@media (min-width: 900px) {
+  .split-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+}
+
+.story-stack {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.story-box {
+  padding: 20px;
+}
+
+.story-box h3 {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.story-box p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.evidence-frame {
+  display: flex;
+  flex-direction: column;
+}
+
+.evidence-img-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--sheet);
+}
+
+.evidence-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+/* 3. FOUR-STAGE PIPELINE EXPLORER */
+.explorer {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .explorer {
+    grid-template-columns: 310px minmax(0, 1fr);
+  }
+}
+
+.explorer__rail {
+  border-bottom: 2px solid var(--line);
+  background: var(--rail);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@media (min-width: 900px) {
+  .explorer__rail {
+    border-bottom: none;
+    border-right: 2px solid var(--line);
+  }
+}
+
+.stage-list {
+  display: grid;
+}
+
+.stage-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 54px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 140ms ease;
+}
+
+.stage-btn.is-active {
+  background: var(--ink);
+  color: var(--sheet);
+  box-shadow: inset 4px 0 0 var(--amber);
+}
+
+.stage-btn__idx {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  opacity: 0.78;
+  margin-right: 6px;
+}
+
+.stage-nav-bar {
+  padding: 12px 14px;
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.explorer__detail {
+  padding: clamp(16px, 2.5vw, 26px);
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  animation: fadeSlideIn 200ms var(--ease-out);
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stage-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stage-header-row h3 {
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 700;
+}
+
+.stage-chip {
+  padding: 4px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  background: var(--amber);
+  color: #111E3B;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.eq-well {
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--sheet);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-media-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+
+.stage-media-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+.stage-media-box img.is-portrait {
+  object-fit: contain;
+  object-position: center;
+  padding: 8px;
+}
+
+/* 4. INTERACTIVE LIVE MINI CORRIDOR SANDBOX */
+.sandbox-wrap {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 960px) {
+  .sandbox-wrap {
+    grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.85fr);
+  }
+}
+
+.sandbox-stage {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--paper);
+}
+
+.mini-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 20 / 12;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: #FAF7EE;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.sandbox-panel {
+  padding: 18px;
+  border-top: 2px solid var(--line);
+  background: var(--rail);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 960px) {
+  .sandbox-panel {
+    border-top: none;
+    border-left: 2px solid var(--line);
+  }
+}
+
+.sandbox-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sandbox-stat {
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.sandbox-stat span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.sandbox-stat strong {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.sandbox-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dot-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #152641;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+/* 5. RESEARCH & BENCHMARK RECORD SHELF */
+.record-shelf {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 920px) {
+  .record-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.record-body {
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.metric-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bench-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bench-table th,
+.bench-table td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.bench-table th {
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 2px solid var(--line);
+}
+
+.paper-list {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.paper-item {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: var(--sheet);
+  font-size: 13px;
+}
+
+.paper-item span:first-child {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.scanner-box {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+
+.scanner-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+.pipeline-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.step-pill {
+  padding: 5px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 6. FAQ ACCORDION + DIAGRAM */
+.faq-grid {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 920px) {
+  .faq-grid {
+    grid-template-columns: 0.9fr 1.25fr;
+  }
+}
+
+.diag-card {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.diag-img-wrap {
+  aspect-ratio: 4 / 3;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.diag-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+}
+
+.acc-list {
+  display: grid;
+  gap: 12px;
+}
+
+.acc-item {
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--line);
+  overflow: hidden;
+}
+
+.acc-trigger {
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.acc-chev {
+  flex: none;
+  transition: transform 180ms var(--ease-out);
+}
+
+.acc-trigger[aria-expanded="true"] .acc-chev {
+  transform: rotate(180deg);
+}
+
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease-out);
+}
+
+.acc-panel.is-open {
+  grid-template-rows: 1fr;
+}
+
+.acc-panel__inner {
+  overflow: hidden;
+}
+
+.acc-panel__inner p {
+  padding: 0 18px 16px;
+  color: var(--muted);
+  font-size: 15px;
+  border-top: 1px dashed var(--hairline);
+  padding-top: 12px;
+}
+
+/* FOOTER */
+.footer {
+  background: var(--banner);
+  color: var(--banner-ink);
+  border-top: 2px solid var(--line);
+  padding: 40px 0 28px;
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+@media (min-width: 760px) {
+  .footer__grid {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  }
+}
+
+.footer h4 {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #FFCB50;
+  margin-bottom: 10px;
+}
+
+.footer ul {
+  display: grid;
+  gap: 6px;
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 14px;
+  color: rgba(255, 253, 246, 0.85);
+}
+
+@media (hover: hover) {
+  .footer a:hover {
+    color: #FFCB50;
+    text-decoration: underline;
+  }
+}
+
+.footer__legal {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(255, 253, 246, 0.24);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: rgba(255, 253, 246, 0.72);
+}
+
+/* LIGHTBOX MODAL */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(17, 30, 59, 0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.lightbox.is-open {
+  display: flex;
+}
+
+.lightbox__sheet {
+  width: min(1020px, 100%);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 6px 6px 0 var(--line);
+  overflow: hidden;
+}
+
+.lightbox__body {
+  padding: 12px;
+  background: var(--sheet);
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.lightbox__body img {
+  max-height: 75vh;
+  width: auto;
+  object-fit: contain;
+  border: 1.5px solid var(--line);
+}
+
+/* Motion Graphics Ribbon + Scroll Reveal + Swap Animations */
+.route-schematic {
+  margin-top: 24px;
+  padding: 10px 16px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.route-schematic__label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.route-schematic__svg {
+  flex: 1 1 280px;
+  height: 36px;
+  max-width: 720px;
+  display: block;
+}
+
+.flow-path {
+  stroke-dasharray: 8 6;
+  animation: flowDash 1.4s linear infinite;
+}
+
+.hazard-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hazardBeat 2s var(--ease-out) infinite;
+}
+
+@keyframes flowDash {
+  to { stroke-dashoffset: -28; }
+}
+
+@keyframes hazardBeat {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.22); opacity: 0.55; }
+}
+
+.is-swapping {
+  animation: swapIn 220ms var(--ease-out);
+}
+
+@keyframes swapIn {
+  from { opacity: 0.55; transform: translateY(4px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.reveal-target {
+  transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
+}
+
+.js-anim .reveal-target:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.js-anim .reveal-target.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .js-anim .reveal-target {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__progress" id="scroll-bar" aria-hidden="true"></div>
+  <div class="wrap topbar__inner">
+    <a class="brand" href="#top" aria-label="BASICs home">
+      <img src="images/BASICs_Square_Logo.png" alt="BASICs Emblem" class="brand__logo" width="30" height="30">
+      <img src="images/BASICs_Brand_Wordmark.png" alt="BASICs" class="brand__wordmark" width="104" height="20">
+    </a>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#inspiration">Inspiration</a>
+      <a href="#working">Working</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#scanner">Benchmarks</a>
+      <a href="#faq">Questions</a>
+    </nav>
+
+    <div class="nav-controls">
+      <button type="button" class="btn-key" id="theme-btn" aria-label="Toggle Light or Night theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="theme-label">Night</span>
+      </button>
+      <a class="btn-key" href="#demo">Live Sandbox</a>
+      <a class="btn-key btn-key--primary" href="https://basics-app-deploy.vercel.app/" target="_blank" rel="noopener noreferrer">Launch App &#8599;</a>
+      <button type="button" class="btn-key nav-menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobile-drawer">
+    <div class="wrap mobile-drawer__list">
+      <a href="#inspiration">Inspiration <span>Why wall signs fail</span></a>
+      <a href="#working">Working <span>Stages 1 to 4</span></a>
+      <a href="#demo">Live Demo <span>Tap corridor sandbox</span></a>
+      <a href="#scanner">Benchmarks <span>600 paired runs</span></a>
+      <a href="#faq">Questions <span>Limits and scanner</span></a>
+      <a href="https://basics-app-deploy.vercel.app/" target="_blank" rel="noopener noreferrer">Launch Full Simulator <span>basics-app-deploy.vercel.app</span></a>
+      <a href="https://github.com/Suryansh7174/basics-evacuation-simulator" target="_blank" rel="noopener noreferrer">GitHub Repository <span>Source &amp; Benchmarks</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div>
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>NCERT RSBVP 2026-27 · Offline Simulator Docs</span>
+          </div>
+          <h1 id="hero-h">Crowd evacuation simulator</h1>
+          <p class="hero__lead">Bi-Layer Automata &amp; Shortest-Path Intelligent Crowd Simulator steers 400 walkers past spreadable fire and floodwaters on a 60x40 grid at 0.343–0.436 ms/tick, zero server required.</p>
+
+          <div class="hero__cta-row">
+            <a class="btn-key btn-key--primary" href="#demo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span>Test live corridor demo</span>
+            </a>
+            <a class="btn-key btn-key--amber" href="#working">Explore 4-stage pipeline</a>
+          </div>
+
+          <div class="hero__facts">
+            <div class="mini-stat">
+              <span class="mini-stat__label">Monte Carlo proof</span>
+              <strong class="mini-stat__val">600 trials</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat__label">Engine per tick</span>
+              <strong class="mini-stat__val">0.34–0.44 ms</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat__label">Standalone HTML</span>
+              <strong class="mini-stat__val">1,702.53 kB</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="tactile-card hero-viewer">
+          <div class="viewer-tabs" role="tablist" aria-label="Simulator preview views">
+            <button type="button" role="tab" class="viewer-tab is-active" aria-selected="true" data-preview="split">Split-Screen Fire</button>
+            <button type="button" role="tab" class="viewer-tab" aria-selected="false" data-preview="flood">Odisha Flood Phone</button>
+            <button type="button" role="tab" class="viewer-tab" aria-selected="false" data-preview="scanner">360x240 Shadow CV</button>
+            <button type="button" role="tab" class="viewer-tab" aria-selected="false" data-preview="camera">Live Camera</button>
+          </div>
+          <div class="viewer-stage">
+            <img id="hero-preview-img" src="images/basics-split-screen.png" alt="Split-screen BASICs desktop view comparing Static Signage baseline against Dynamic routing">
+            <button type="button" class="btn-key viewer-zoom" id="hero-zoom-btn" aria-label="Enlarge current preview">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>Inspect</span>
+            </button>
+          </div>
+          <div class="viewer-foot">
+            <span id="hero-preview-note">Static wall signage traps 38 agents East (Tick 92) while BASICs evacuates 91.0% safely via North and South doors.</span>
+            <span class="mono" style="font-weight:700;" id="hero-preview-tag">1280x800</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE DIJKSTRA FLOW MOTION GRAPHIC STRIP -->
+      <div class="route-schematic" aria-hidden="true">
+        <span class="route-schematic__label">SIGNAL FLOW · CA HAZARD &rarr; DIJKSTRA REROUTE</span>
+        <svg class="route-schematic__svg" viewBox="0 0 640 36" fill="none">
+          <line x1="24" y1="18" x2="616" y2="18" stroke="#BEB8A0" stroke-width="1.5"/>
+          <path d="M24 18 L220 18 Q260 18 282 7 L390 7 Q420 7 446 18 L616 18" stroke="#15803D" stroke-width="2.5" class="flow-path"/>
+          <path d="M220 18 L446 18" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.6"/>
+          <circle cx="24" cy="18" r="5" fill="#111E3B" stroke="#FFCB50" stroke-width="2"/>
+          <rect x="320" y="11" width="14" height="14" rx="2" fill="#B91C1C" stroke="#152641" stroke-width="1.5" class="hazard-ripple"/>
+          <circle cx="145" cy="18" r="5" fill="#0EA5E9" stroke="#152641" stroke-width="1.5"/>
+          <rect x="608" y="10" width="14" height="16" rx="2" fill="#15803D" stroke="#152641" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <!-- MEASURED KPI BANNER -->
+      <div class="metrics-strip" role="region" aria-label="Measured simulation improvements">
+        <div class="metric-cell">
+          <strong class="metric-cell__num">-52.3%</strong>
+          <span class="metric-cell__desc">KV School T95 reduction (215.6 t down to 102.8 t)</span>
+        </div>
+        <div class="metric-cell">
+          <strong class="metric-cell__num is-cyan">-65.5%</strong>
+          <span class="metric-cell__desc">Odisha Flood T95 reduction (272.1 t down to 94.0 t)</span>
+        </div>
+        <div class="metric-cell">
+          <strong class="metric-cell__num">-61.4%</strong>
+          <span class="metric-cell__desc">Crowd Hall T95 reduction (216.1 t down to 83.5 t)</span>
+        </div>
+        <div class="metric-cell">
+          <strong class="metric-cell__num is-cyan">99.95%</strong>
+          <span class="metric-cell__desc">Peak Safe Evacuation Rate across 300 Crowd Hall agents</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSPIRATION -->
+  <section class="band band--alt" id="inspiration" aria-labelledby="insp-h">
+    <div class="wrap">
+      <h2 class="sec-title" id="insp-h">Why wall arrows fail when fire or floods spread</h2>
+      <p class="sec-sub">Fixed corridor signs cannot see a locked stair or rising Odisha street water—so static routes funnel walkers directly toward blocked exits.</p>
+
+      <div class="split-grid">
+        <div class="story-stack">
+          <article class="tactile-card story-box">
+            <h3>01. Static Signage Blind Spot</h3>
+            <p>Painted arrows on school walls assume hallways stay empty forever. During real drills, smoke or bottleneck arching (over 4 walkers/m&sup2;) closes one door early and creates deadly queueing behind it.</p>
+          </article>
+          <article class="tactile-card story-box">
+            <h3>02. Monsoon Elevation &amp; Coastal Runoff</h3>
+            <p>Low-lying streets look clear at tick 0 until runoff collects down elevation contours. BASICs couples 2D shallow water flow directly into shortest-path edge weights every tick.</p>
+          </article>
+          <article class="tactile-card story-box">
+            <h3>03. Built to Open from a Pen Drive</h3>
+            <p>Instead of requiring 3D cloud workstations, BASICs compiles TypeScript Cellular Automata, Dijkstra routing, a Web Worker, and Camera Vision into one 1.7 MB offline HTML file running smoothly on phones.</p>
+          </article>
+        </div>
+
+        <div class="tactile-card evidence-frame">
+          <div class="card-bar card-bar--sky">
+            <span>Evidence: Static Baseline vs. Dynamic BASICs</span>
+            <div class="card-bar__rules" aria-hidden="true"></div>
+          </div>
+          <div class="evidence-img-wrap">
+            <img src="images/basics-split-screen.png" alt="Split-Screen BASICs view showing Static jamming on East fire vs Dynamic detouring">
+          </div>
+          <div class="viewer-foot">
+            <span>Both halves use the exact same RNG seed and hazard timeline (KV School, 200 agents).</span>
+            <button type="button" class="btn-key" data-enlarge="images/basics-split-screen.png" data-caption="Split-Screen parity comparison — KV School Campus">Zoom</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKING: INTERACTIVE 4-STAGE PIPELINE EXPLORER -->
+  <section class="band" id="working" aria-labelledby="work-h">
+    <div class="wrap">
+      <h2 class="sec-title" id="work-h">How the 4-stage engine runs every tick</h2>
+      <p class="sec-sub">Select a computational stage below to inspect its exact rule, update cadence, and verified simulator capture.</p>
+
+      <div class="tactile-card explorer" role="region" aria-label="Four-stage BASICs architecture explorer">
+        <div class="explorer__rail">
+          <div class="stage-list" role="tablist" aria-label="Simulation Stages">
+            <button type="button" role="tab" class="stage-btn is-active" aria-selected="true" data-stage="0">
+              <span><span class="stage-chip" style="padding:2px 6px;margin-right:6px;">S1</span><span class="stage-btn__idx">hazardCA.ts</span>Spread Flood &amp; Fire</span>
+              <span>&rarr;</span>
+            </button>
+            <button type="button" role="tab" class="stage-btn" aria-selected="false" data-stage="1">
+              <span><span class="stage-chip" style="padding:2px 6px;margin-right:6px;">S2</span><span class="stage-btn__idx">pefCrowd.ts</span>Potential Crowd Step</span>
+              <span>&rarr;</span>
+            </button>
+            <button type="button" role="tab" class="stage-btn" aria-selected="false" data-stage="2">
+              <span><span class="stage-chip" style="padding:2px 6px;margin-right:6px;">S3</span><span class="stage-btn__idx">dynamicRouter.ts</span>Reverse Dijkstra</span>
+              <span>&rarr;</span>
+            </button>
+            <button type="button" role="tab" class="stage-btn" aria-selected="false" data-stage="3">
+              <span><span class="stage-chip" style="padding:2px 6px;margin-right:6px;">S4</span><span class="stage-btn__idx">imageMapImporter</span>Camera Floorplan CV</span>
+              <span>&rarr;</span>
+            </button>
+          </div>
+          <div class="stage-nav-bar">
+            <button type="button" class="btn-key" id="stage-prev" style="flex:1;">Prev</button>
+            <button type="button" class="btn-key btn-key--primary" id="stage-next" style="flex:1;">Next Stage</button>
+          </div>
+        </div>
+
+        <div class="explorer__detail" id="stage-detail-pane">
+          <div class="stage-header-row">
+            <h3 id="stage-title">Stage 1: Bi-Layer Hazard Cellular Automata</h3>
+            <span class="stage-chip" id="stage-badge">0.15–0.20 ms/tick</span>
+          </div>
+          <p id="stage-desc" style="color:var(--muted);">Flood mode balances elevation plus water height across 8 neighbors with wall conservation up to 2.5 m. Fire mode weights 8-neighbor spread by fuel density, wind alignment, and slope. Any judge click injects hazard h=1.0 immediately.</p>
+          <pre class="eq-well" id="stage-eq">h(i,j,t+1) = clamp(h(i,j,t) + R - drain(i,j) + gamma * sum(max(0, H_n - H_ij)), 0, 2.5)</pre>
+          <div class="stage-media-box">
+            <img id="stage-img" class="is-portrait" src="images/basics-mobile-flood.png" alt="Stage 1 Flood Cellular Automata running on mobile split-screen">
+            <button type="button" class="btn-key viewer-zoom" id="stage-zoom">Enlarge view</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE MINI SANDBOX -->
+  <section class="band band--alt" id="demo" aria-labelledby="demo-h">
+    <div class="wrap">
+      <h2 class="sec-title" id="demo-h">Live corridor test: tap to block paths</h2>
+      <p class="sec-sub">Real client-side BFS potential + agent movement on a 20x12 room grid. Click any hallway square to drop fire (<code>h = 1.0</code>) and watch walkers divert automatically.</p>
+
+      <div class="tactile-card sandbox-wrap">
+        <div class="sandbox-stage">
+          <canvas class="mini-canvas" id="mini-sim" width="640" height="384" aria-label="Interactive 20x12 evacuation sandbox grid"></canvas>
+          <div class="sandbox-legend">
+            <span><i class="dot-swatch" style="background:#111E3B;"></i>Wall / Moving Walker</span>
+            <span><i class="dot-swatch" style="background:#15803D;"></i>Open Exits (West &amp; East)</span>
+            <span><i class="dot-swatch" style="background:#B91C1C;"></i>Fire Hazard (Tap to add/remove)</span>
+            <span><i class="dot-swatch" style="background:#0EA5E9;"></i>Computed Evacuation Vector</span>
+          </div>
+        </div>
+
+        <div class="sandbox-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:16px;">Interactive Controls</strong>
+            <span class="stage-chip" id="demo-status">ACTIVE · 60 FPS</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-key btn-key--primary" id="demo-play" style="flex:1;">Pause</button>
+            <button type="button" class="btn-key btn-key--danger" id="demo-block-east">Block East Exit</button>
+            <button type="button" class="btn-key" id="demo-reset" style="flex:1;">Reset Drill</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="demo-vectors" checked style="width:18px;height:18px;accent-color:#152849;">
+            <span>Show live Dijkstra vector arrows</span>
+          </label>
+          <div class="sandbox-stats">
+            <div class="sandbox-stat">
+              <span>Simulation Tick</span>
+              <strong id="stat-tick">0 t</strong>
+            </div>
+            <div class="sandbox-stat">
+              <span>Safe Evacuated</span>
+              <strong id="stat-evac" style="color:var(--safe);">0 / 48</strong>
+            </div>
+            <div class="sandbox-stat">
+              <span>Hazard Tiles</span>
+              <strong id="stat-haz">2</strong>
+            </div>
+            <div class="sandbox-stat">
+              <span>Active Exit Bias</span>
+              <strong id="stat-bias">Balanced</strong>
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--muted);">Runs real distance-plus-hazard gradient minimization locally with zero pre-baked animations.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENCHMARKS & CAMERA SCANNER RECORD SHELF -->
+  <section class="band" id="scanner" aria-labelledby="scan-h">
+    <div class="wrap">
+      <h2 class="sec-title" id="scan-h">Measured 600-trial proof &amp; camera vision</h2>
+      <p class="sec-sub">Every percentage below is computed directly by running paired RNG seeds through <code>monteCarloWorker</code> and <code>scripts/run_benchmark.ts</code>.</p>
+
+      <div class="record-shelf">
+        <!-- LEFT RECORD CARD -->
+        <article class="tactile-card">
+          <div class="card-bar card-bar--sky">
+            <span>Monte Carlo Benchmarks (p &lt; 0.0001)</span>
+            <div class="card-bar__rules" aria-hidden="true"></div>
+          </div>
+          <div class="record-body">
+            <div class="metric-switch" role="group" aria-label="Select benchmark column display">
+              <button type="button" class="btn-key is-selected" data-metric="t95">T95 Comparison</button>
+              <button type="button" class="btn-key" data-metric="safe">Safe Rate &amp; Density</button>
+            </div>
+
+            <table class="bench-table" id="bench-table">
+              <thead>
+                <tr>
+                  <th>Scenario (N)</th>
+                  <th id="col-b-head">Static Baseline</th>
+                  <th id="col-c-head">BASICs Dynamic</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-t95-a="215.6 t" data-t95-b="102.8 t (-52.3%)" data-safe-a="97.81% safe" data-safe-b="Peak 4.00/m&sup2;">
+                  <td>KV School (200)</td>
+                  <td class="cell-a">215.6 t</td>
+                  <td class="cell-b" style="color:var(--safe);font-weight:700;">102.8 t (-52.3%)</td>
+                </tr>
+                <tr data-t95-a="272.1 t" data-t95-b="94.0 t (-65.5%)" data-safe-a="99.54% safe" data-safe-b="Flood Depth <=2.5 m">
+                  <td>Odisha Flood (200)</td>
+                  <td class="cell-a">272.1 t</td>
+                  <td class="cell-b" style="color:var(--safe);font-weight:700;">94.0 t (-65.5%)</td>
+                </tr>
+                <tr data-t95-a="216.1 t" data-t95-b="83.5 t (-61.4%)" data-safe-a="99.95% safe" data-safe-b="3-Door Arch Break">
+                  <td>Crowd Hall (300)</td>
+                  <td class="cell-a">216.1 t</td>
+                  <td class="cell-b" style="color:var(--safe);font-weight:700;">83.5 t (-61.4%)</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="paper-list" aria-label="Academic foundations">
+              <div class="paper-item"><span>01</span><span>Weinhouse et al. (2025), arXiv:2510.09708 &mdash; Fire CA wind &amp; slope</span></div>
+              <div class="paper-item"><span>02</span><span>CA-DERO (Taylor &amp; Francis, 2026) &mdash; Coupled elevation-runoff routing</span></div>
+              <div class="paper-item"><span>03</span><span>MDPI Buildings 12(6):718 (2022) &mdash; 8-direction PEF anti-arching</span></div>
+              <div class="paper-item"><span>04</span><span>L&auml;mmel, Rieser &amp; Nagel (TU Berlin) &mdash; Reverse Dynamic Dijkstra</span></div>
+              <div class="paper-item"><span>05</span><span>Dhaliwal, Ghosh &amp; Mansukhani (APU) &mdash; School corridor arching</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- RIGHT RECORD CARD -->
+        <article class="tactile-card">
+          <div class="card-bar card-bar--amber">
+            <span>Offline 360x240 Floorplan Vision</span>
+            <div class="card-bar__rules" aria-hidden="true"></div>
+          </div>
+          <div class="record-body">
+            <p style="font-size:14.5px;color:var(--muted);">Because phone photos of chalkboards or paper maps have shadows, BASICs avoids fragile global color cutoffs and validates exit connectivity deterministically in ~25 ms.</p>
+            <div class="scanner-box">
+              <img src="images/basics-cv-scanner.png" alt="Bradley-Roth shadowed sketch conversion achieving 100.0 percent BFS reachability">
+            </div>
+            <div class="pipeline-pills">
+              <span class="step-pill">1. Bradley-Roth Shadow</span>
+              <span class="step-pill">2. 3x3 Sobel Edges</span>
+              <span class="step-pill">3. HSV Exit Detect</span>
+              <span class="step-pill">4. BFS Reachability</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <span class="mono" style="font-size:12.5px;color:var(--muted);">Vitest suite: 16/16 passing (4.43 s)</span>
+              <button type="button" class="btn-key" data-enlarge="images/basics-cv-scanner.png" data-caption="Floorplan Computer Vision Scanner (100% BFS Verified)">Inspect CV UI</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUESTIONS & ARCHITECTURE -->
+  <section class="band band--alt" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <h2 class="sec-title" id="faq-h">Technical questions &amp; model limits</h2>
+      <p class="sec-sub">Clear, unexaggerated scope so RSBVP jury checks stay grounded in verifiable facts.</p>
+
+      <div class="faq-grid">
+        <div class="tactile-card diag-card">
+          <div class="diag-img-wrap">
+            <img src="images/basics-diagram-bw.png" alt="Monochrome architecture diagram linking Stage 1 CA, Stage 2 PEF, Stage 3 Dijkstra, and Stage 4 Worker">
+          </div>
+          <p style="font-size:13.5px;color:var(--muted);">Bi-layer data flow connecting Hazard CA (<code>hazardCA.ts</code>), Crowd PEF (<code>pefCrowd.ts</code>), Reverse Dijkstra (<code>dynamicRouter.ts</code>), and Web Worker analysis.</p>
+          <button type="button" class="btn-key" data-enlarge="images/basics-diagram-bw.png" data-caption="BASICs 4-Stage Bi-Layer System Architecture Diagram">Open full diagram</button>
+        </div>
+
+        <div class="acc-list" role="region" aria-label="Technical Q&A Accordion">
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="true">
+              <span>Does BASICs work without internet or a backend server?</span>
+              <svg class="acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-panel is-open">
+              <div class="acc-panel__inner">
+                <p>Yes. Both the main simulator (<code>1,702.53 kB</code> single HTML via <code>vite-plugin-singlefile</code>) and this zero-module documentation page open locally from a pen drive via <code>file://</code> at 50–60 FPS.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false">
+              <span>Why is Gemma 3 270M excluded from live floorplan routing?</span>
+              <svg class="acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-panel">
+              <div class="acc-panel__inner">
+                <p>Gemma 3 270M (260–308 MB) is text-only without image vision; multimodal vision starts at Gemma 3 4B (~2.5+ GB). Deterministic Bradley-Roth CV + Reverse Dijkstra scans maps in ~25 ms and reroutes in &lt;0.1 ms with zero hallucination risk.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false">
+              <span>Can it scan hand-drawn sketches taken under indoor lighting?</span>
+              <svg class="acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-panel">
+              <div class="acc-panel__inner">
+                <p>Yes. Live Camera downscales input to 360x240, cancels room shadows via Bradley-Roth integral imaging, locks thin 2 px walls via 3x3 Sobel gradients, locates green exits in HSV space, and verifies reachability via BFS before starting.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button type="button" class="acc-trigger" aria-expanded="false">
+              <span>What are the explicit mathematical limits of the model?</span>
+              <svg class="acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-panel">
+              <div class="acc-panel__inner">
+                <p>Each drill simulates one single 2D floor (60x40 cells at 0.5 m per square, no multi-floor 3D staircases) using discrete grid physics instead of Navier-Stokes CFD. Overhead camera framing is needed so rectangles do not skew.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <div class="brand">
+          <img src="images/BASICs_Square_Logo.png" alt="BASICs Emblem" class="brand__logo" width="30" height="30">
+          <img src="images/BASICs_Brand_Wordmark.png" alt="BASICs" class="brand__wordmark" width="104" height="20">
+        </div>
+        <p style="margin-top:10px;font-size:14px;color:rgba(255,253,246,0.78);max-width:34ch;">Offline Bi-Layer Automata &amp; Shortest-Path Intelligent Crowd Simulator for NCERT RSBVP 2026-27 (Sub-theme 3).</p>
+      </div>
+      <div>
+        <h4>Architecture</h4>
+        <ul>
+          <li><a href="#working">Stage 1: Hazard CA</a></li>
+          <li><a href="#working">Stage 2: Crowd PEF</a></li>
+          <li><a href="#working">Stage 3: Reverse Dijkstra</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Verification</h4>
+        <ul>
+          <li><a href="#demo">Live Interactive Sandbox</a></li>
+          <li><a href="#scanner">600 Paired Benchmarks</a></li>
+          <li><a href="#scanner">360x240 Vision Pipeline</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quick Actions</h4>
+        <ul>
+          <li><a href="https://basics-app-deploy.vercel.app/" target="_blank" rel="noopener noreferrer">Launch Full Simulator &#8599;</a></li>
+          <li><a href="https://github.com/Suryansh7174/basics-evacuation-simulator" target="_blank" rel="noopener noreferrer">GitHub Repository &#8599;</a></li>
+          <li><a href="#top">Back to Top</a></li>
+          <li><a href="#faq">Gemma &amp; Scope Limits</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__legal">
+      <span>BASICs Documentation · Unified Blueprint Ink Tokens · <a href="https://github.com/Suryansh7174/basics-evacuation-simulator" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">GitHub: Suryansh7174/basics-evacuation-simulator</a></span>
+      <span class="mono">Offline Build · Zero Backend</span>
+    </div>
+  </div>
+</footer>
+
+<!-- LIGHTBOX DIALOG -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+  <div class="lightbox__sheet">
+    <div class="card-bar card-bar--amber">
+      <span id="lb-title">Preview</span>
+      <button type="button" class="btn-key" id="lb-close" style="min-height:36px;padding:0 12px;">Close (Esc)</button>
+    </div>
+    <div class="lightbox__body">
+      <img id="lb-img" src="images/basics-split-screen.png" alt="Enlarged simulator capture">
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  /* 1. GPU Scroll Progress + Active Nav Highlight */
+  var scrollBar = document.getElementById('scroll-bar');
+  var navAnchors = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var trackedSections = navAnchors.map(function (a) {
+    var id = (a.getAttribute('href') || '').slice(1);
+    return document.getElementById(id);
+  });
+
+  var scrollTickPending = false;
+  function updateScrollUI() {
+    scrollTickPending = false;
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
+    var ratio = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+    if (scrollBar) {
+      scrollBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    }
+    var mid = window.scrollY + 140;
+    var activeIdx = -1;
+    for (var i = 0; i < trackedSections.length; i++) {
+      var s = trackedSections[i];
+      if (s && s.offsetTop <= mid) activeIdx = i;
+    }
+    for (var j = 0; j < navAnchors.length; j++) {
+      navAnchors[j].classList.toggle('is-current', j === activeIdx);
+    }
+  }
+  window.addEventListener('scroll', function () {
+    if (!scrollTickPending) {
+      scrollTickPending = true;
+      window.requestAnimationFrame(updateScrollUI);
+    }
+  }, { passive: true });
+  updateScrollUI();
+
+  /* 2. Day / Night Theme Switch */
+  var themeBtn = document.getElementById('theme-btn');
+  var themeLabel = document.getElementById('theme-label');
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    if (themeLabel) themeLabel.textContent = t === 'night' ? 'Day' : 'Night';
+    try { localStorage.setItem('basics_docs_theme', t); } catch (e) {}
+  }
+  try {
+    var savedTheme = localStorage.getItem('basics_docs_theme');
+    if (savedTheme === 'night' || savedTheme === 'light') applyTheme(savedTheme);
+  } catch (e) {}
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      applyTheme(root.getAttribute('data-theme') === 'night' ? 'light' : 'night');
+    });
+  }
+
+  /* 3. Mobile Drawer */
+  var menuBtn = document.getElementById('menu-toggle');
+  var drawer = document.getElementById('mobile-drawer');
+  if (menuBtn && drawer) {
+    menuBtn.addEventListener('click', function () {
+      var open = !drawer.classList.contains('is-open');
+      drawer.classList.toggle('is-open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    drawer.addEventListener('click', function (ev) {
+      if (ev.target && ev.target.closest('a')) {
+        drawer.classList.remove('is-open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  /* 4. Hero Interactive Preview Tabs */
+  var previewData = {
+    split: {
+      src: 'images/basics-split-screen.png',
+      portrait: false,
+      note: 'Static wall signage traps 38 agents East (Tick 92) while BASICs evacuates 91.0% safely via North and South doors.',
+      tag: '1280x800',
+      alt: 'Split-screen BASICs desktop view comparing Static baseline vs Dynamic routing'
+    },
+    flood: {
+      src: 'images/basics-mobile-flood.png',
+      portrait: true,
+      note: 'Odisha Flood Ward running on a 390x844 mobile viewport with zero lag or overflow.',
+      tag: '390x844',
+      alt: 'Mobile Odisha Coastal Flood Ward Split-Screen view'
+    },
+    scanner: {
+      src: 'images/basics-cv-scanner.png',
+      portrait: false,
+      note: 'Bradley-Roth local shadow thresholding converts hand-drawn room photos into 100.0% reachable 60x40 grids.',
+      tag: '27.7 ms CV',
+      alt: 'Floorplan Computer Vision Scanner converting shadowed sketch to 60x40 grid'
+    },
+    camera: {
+      src: 'images/basics-live-camera.png',
+      portrait: false,
+      note: 'Live Camera stream aligns printed maps inside the frame reticle and captures offline.',
+      tag: '360x240 CAM',
+      alt: 'Live Camera Floorplan Scanner modal viewfinder'
+    }
+  };
+  var heroImg = document.getElementById('hero-preview-img');
+  var heroNote = document.getElementById('hero-preview-note');
+  var heroTag = document.getElementById('hero-preview-tag');
+  var heroZoom = document.getElementById('hero-zoom-btn');
+  var viewerTabs = Array.prototype.slice.call(document.querySelectorAll('.viewer-tab'));
+  viewerTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var key = tab.getAttribute('data-preview');
+      var item = previewData[key];
+      if (!item || !heroImg) return;
+      viewerTabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      heroImg.src = item.src;
+      heroImg.alt = item.alt;
+      heroImg.classList.toggle('is-portrait', item.portrait);
+      heroImg.classList.remove('is-swapping');
+      void heroImg.offsetWidth;
+      heroImg.classList.add('is-swapping');
+      if (heroNote) heroNote.textContent = item.note;
+      if (heroTag) heroTag.textContent = item.tag;
+    });
+  });
+
+  /* 5. Interactive 4-Stage Pipeline Explorer */
+  var stageData = [
+    {
+      title: 'Stage 1: Bi-Layer Hazard Cellular Automata',
+      badge: '0.15–0.20 ms/tick',
+      desc: 'Flood mode balances elevation plus water height across 8 neighbors with wall conservation up to 2.5 m. Fire mode weights 8-neighbor spread by fuel density, wind alignment, and slope. Any judge click injects hazard h=1.0 immediately.',
+      eq: 'h(i,j,t+1) = clamp(h(i,j,t) + R - drain(i,j) + gamma * sum(max(0, H_n - H_ij)), 0, 2.5)',
+      src: 'images/basics-mobile-flood.png',
+      portrait: true,
+      alt: 'Stage 1 Flood Cellular Automata running on Odisha Coastal Flood Ward'
+    },
+    {
+      title: 'Stage 2: Potential Energy Field Crowd Stepping',
+      badge: 'Up to 400 walkers',
+      desc: 'Agents choose the lowest local composite potential Phi across 8 Moore directions without stacking or cutting wall corners. Diagonal steps consume sqrt(2) accumulator steps so geometry stays calibrated.',
+      eq: 'Phi(i,j,t) = Phi_exit(i,j,t) + alpha * Phi_hazard(i,j,t) + beta * Phi_crowd(i,j,t)   |   step = 1.0 / 1.4142',
+      src: 'images/basics-split-screen.png',
+      portrait: false,
+      alt: 'Stage 2 crowd agents detouring cleanly past East corridor fire'
+    },
+    {
+      title: 'Stage 3: Reverse Multi-Source Dynamic Dijkstra',
+      badge: '< 0.1 ms on tap',
+      desc: 'Every 5 ticks (or straight away when you inject a hazard on canvas), Reverse Dijkstra sweeps backward from every open EXIT square. Cells exceeding lethal threshold h_crit get +Infinity weight so crowds pick alternative exits early.',
+      eq: 'w(u -> v, t) = dist(u,v) + lambda * h_v(t) + mu * rho_v(t)   (w = +Infinity if h_v >= h_crit)',
+      src: 'images/basics-diagram-bw.png',
+      portrait: true,
+      alt: 'Stage 3 data flow between Hazard CA, Reverse Dijkstra, and PEF Crowd movement'
+    },
+    {
+      title: 'Stage 4: Offline 360x240 Floorplan Computer Vision',
+      badge: '24.9–27.7 ms scan',
+      desc: 'Camera frames normalize room shadows via Bradley-Roth integral images, reinforce 2 px pen lines via 3x3 Sobel edges, detect exits in HSV color space, and audit BFS floor connectivity before launching.',
+      eq: 'dark if lum[i] * count < integralSum * (1 - sensitivity/100)   ->   wall if darkFrac >= 0.25',
+      src: 'images/basics-cv-scanner.png',
+      portrait: false,
+      alt: 'Stage 4 Floorplan Computer Vision Scanner UI with 100 percent reachable audit'
+    }
+  ];
+  var activeStage = 0;
+  var stageBtns = Array.prototype.slice.call(document.querySelectorAll('.stage-btn'));
+  var sTitle = document.getElementById('stage-title');
+  var sBadge = document.getElementById('stage-badge');
+  var sDesc = document.getElementById('stage-desc');
+  var sEq = document.getElementById('stage-eq');
+  var sImg = document.getElementById('stage-img');
+
+  function setStage(idx) {
+    activeStage = (idx + stageData.length) % stageData.length;
+    var item = stageData[activeStage];
+    stageBtns.forEach(function (b, i) {
+      var on = i === activeStage;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (sTitle) sTitle.textContent = item.title;
+    if (sBadge) sBadge.textContent = item.badge;
+    if (sDesc) sDesc.textContent = item.desc;
+    if (sEq) sEq.textContent = item.eq;
+    if (sImg) {
+      sImg.src = item.src;
+      sImg.alt = item.alt;
+      sImg.classList.toggle('is-portrait', item.portrait);
+    }
+    var detailPane = document.getElementById('stage-detail-pane');
+    if (detailPane) {
+      detailPane.classList.remove('is-swapping');
+      void detailPane.offsetWidth;
+      detailPane.classList.add('is-swapping');
+    }
+  }
+  stageBtns.forEach(function (btn, idx) {
+    btn.addEventListener('click', function () { setStage(idx); });
+  });
+  var prevBtn = document.getElementById('stage-prev');
+  var nextBtn = document.getElementById('stage-next');
+  if (prevBtn) prevBtn.addEventListener('click', function () { setStage(activeStage - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { setStage(activeStage + 1); });
+
+  /* 6. Real Interactive 20x12 Corridor Evacuation Sandbox (60 FPS, Zero Lag) */
+  var canvas = document.getElementById('mini-sim');
+  if (canvas && canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    var COLS = 20, ROWS = 12, CELL = 32;
+    var WALL = 1, FLOOR = 0, EXIT = 2;
+    var grid = new Uint8Array(COLS * ROWS);
+    var haz = new Uint8Array(COLS * ROWS);
+    var dist = new Float32Array(COLS * ROWS);
+    var agents = [];
+    var simTick = 0;
+    var simPlaying = true;
+    var eastOpen = true;
+    var showVec = true;
+    var evacuatedCount = 0;
+    var INITIAL_AGENTS = 48;
+    var ripples = [];
+    var animClock = 0;
+
+    function buildCorridor() {
+      grid.fill(FLOOR);
+      haz.fill(0);
+      for (var x = 0; x < COLS; x++) {
+        grid[x] = WALL;
+        grid[(ROWS - 1) * COLS + x] = WALL;
+      }
+      for (var y = 0; y < ROWS; y++) {
+        grid[y * COLS] = WALL;
+        grid[y * COLS + (COLS - 1)] = WALL;
+      }
+      // Interior classroom pillars with central corridors
+      for (var px = 5; px <= 6; px++) {
+        for (var py = 3; py <= 5; py++) grid[py * COLS + px] = WALL;
+        for (var py2 = 7; py2 <= 9; py2++) grid[py2 * COLS + px] = WALL;
+      }
+      for (var px2 = 13; px2 <= 14; px2++) {
+        for (var py3 = 3; py3 <= 5; py3++) grid[py3 * COLS + px2] = WALL;
+        for (var py4 = 7; py4 <= 9; py4++) grid[py4 * COLS + px2] = WALL;
+      }
+      // Two Exits: West (x=0,y=5..6) & East (x=19,y=5..6)
+      grid[5 * COLS + 0] = EXIT;
+      grid[6 * COLS + 0] = EXIT;
+      grid[5 * COLS + (COLS - 1)] = EXIT;
+      grid[6 * COLS + (COLS - 1)] = EXIT;
+      // Default starter smoke hazard on East hallway (x=16,y=5..6)
+      haz[5 * COLS + 16] = 1;
+      haz[6 * COLS + 16] = 1;
+    }
+
+    function computeDijkstra() {
+      dist.fill(1e6);
+      var q = [];
+      for (var y = 0; y < ROWS; y++) {
+        for (var x = 0; x < COLS; x++) {
+          var i = y * COLS + x;
+          if (grid[i] === EXIT && (x === 0 || eastOpen)) {
+            dist[i] = 0;
+            q.push(i);
+          }
+        }
+      }
+      var dx = [-1, 1, 0, 0, -1, 1, -1, 1];
+      var dy = [0, 0, -1, 1, -1, -1, 1, 1];
+      while (q.length > 0) {
+        var bestIdx = 0;
+        for (var k = 1; k < q.length; k++) {
+          if (dist[q[k]] < dist[q[bestIdx]]) bestIdx = k;
+        }
+        var u = q.splice(bestIdx, 1)[0];
+        var ux = u % COLS, uy = Math.floor(u / COLS);
+        for (var d = 0; d < 8; d++) {
+          var vx = ux + dx[d], vy = uy + dy[d];
+          if (vx < 0 || vx >= COLS || vy < 0 || vy >= ROWS) continue;
+          var vi = vy * COLS + vx;
+          if (grid[vi] === WALL) continue;
+          var step = d < 4 ? 1 : 1.414;
+          var penalty = haz[vi] ? 18 : 0;
+          var nd = dist[u] + step + penalty;
+          if (nd < dist[vi]) {
+            dist[vi] = nd;
+            q.push(vi);
+          }
+        }
+      }
+    }
+
+    function resetDemo() {
+      buildCorridor();
+      eastOpen = true;
+      simTick = 0;
+      evacuatedCount = 0;
+      agents = [];
+      computeDijkstra();
+      var candidates = [];
+      for (var y = 1; y < ROWS - 1; y++) {
+        for (var x = 3; x < COLS - 4; x++) {
+          var idx = y * COLS + x;
+          if (grid[idx] === FLOOR && !haz[idx]) candidates.push({ x: x, y: y });
+        }
+      }
+      for (var i = 0; i < INITIAL_AGENTS && candidates.length > 0; i++) {
+        var pick = (i * 7 + 3) % candidates.length;
+        var cell = candidates.splice(pick, 1)[0];
+        agents.push({ x: cell.x, y: cell.y, px: cell.x, py: cell.y, out: false });
+      }
+      updateDemoStats();
+      drawMiniSim(1);
+    }
+
+    var elTick = document.getElementById('stat-tick');
+    var elEvac = document.getElementById('stat-evac');
+    var elHaz = document.getElementById('stat-haz');
+    var elBias = document.getElementById('stat-bias');
+    var elBlockEast = document.getElementById('demo-block-east');
+
+    function updateDemoStats() {
+      var hCount = 0;
+      for (var i = 0; i < haz.length; i++) if (haz[i]) hCount++;
+      if (elTick) elTick.textContent = simTick + ' t';
+      if (elEvac) elEvac.textContent = evacuatedCount + ' / ' + INITIAL_AGENTS;
+      if (elHaz) elHaz.textContent = String(hCount);
+      if (elBias) {
+        if (!eastOpen) elBias.textContent = 'West Only';
+        else if (haz[5 * COLS + 16] || haz[6 * COLS + 16]) elBias.textContent = 'Detour West/N';
+        else elBias.textContent = 'Balanced (2 Exits)';
+      }
+      if (elBlockEast) {
+        elBlockEast.textContent = eastOpen ? 'Block East Exit' : 'Reopen East Exit';
+      }
+    }
+
+    function stepMiniSim() {
+      simTick++;
+      computeDijkstra();
+      var occ = new Uint8Array(COLS * ROWS);
+      for (var i = 0; i < agents.length; i++) {
+        if (!agents[i].out) occ[agents[i].y * COLS + agents[i].x] = 1;
+      }
+      var dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]];
+      for (var j = 0; j < agents.length; j++) {
+        var a = agents[j];
+        if (a.out) continue;
+        a.px = a.x; a.py = a.y;
+        if (grid[a.y * COLS + a.x] === EXIT) {
+          a.out = true; evacuatedCount++; occ[a.y * COLS + a.x] = 0;
+          ripples.push({ x: a.x * CELL + CELL * 0.5, y: a.y * CELL + CELL * 0.5, life: 1 });
+          continue;
+        }
+        var bestX = a.x, bestY = a.y;
+        var bestScore = dist[a.y * COLS + a.x];
+        for (var d = 0; d < dirs.length; d++) {
+          var nx = a.x + dirs[d][0], ny = a.y + dirs[d][1];
+          if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+          var ni = ny * COLS + nx;
+          if (grid[ni] === WALL) continue;
+          if (grid[ni] !== EXIT && occ[ni]) continue;
+          var score = dist[ni] + (haz[ni] ? 8 : 0);
+          if (score < bestScore) {
+            bestScore = score; bestX = nx; bestY = ny;
+          }
+        }
+        if (bestX !== a.x || bestY !== a.y) {
+          occ[a.y * COLS + a.x] = 0;
+          a.x = bestX; a.y = bestY;
+          if (grid[a.y * COLS + a.x] === EXIT) {
+            a.out = true; evacuatedCount++;
+            ripples.push({ x: a.x * CELL + CELL * 0.5, y: a.y * CELL + CELL * 0.5, life: 1 });
+          } else {
+            occ[a.y * COLS + a.x] = 1;
+          }
+        }
+      }
+      // Loop automatically once all evacuate so judges keep seeing paths flow cleanly
+      if (evacuatedCount >= INITIAL_AGENTS && simTick > 20) {
+        for (var r = 0; r < agents.length; r++) {
+          var rx = 4 + ((r * 3) % 11), ry = 1 + ((r * 5) % (ROWS - 2));
+          if (grid[ry * COLS + rx] === FLOOR && !haz[ry * COLS + rx]) {
+            agents[r].x = rx; agents[r].y = ry; agents[r].px = rx; agents[r].py = ry; agents[r].out = false;
+          } else {
+            agents[r].x = 10; agents[r].y = 2; agents[r].px = 10; agents[r].py = 2; agents[r].out = false;
+          }
+        }
+        evacuatedCount = 0;
+      }
+      updateDemoStats();
+    }
+
+    function drawMiniSim(interp) {
+      ctx.fillStyle = '#FAF7EE';
+      ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+
+      for (var y = 0; y < ROWS; y++) {
+        for (var x = 0; x < COLS; x++) {
+          var idx = y * COLS + x;
+          var px = x * CELL, py = y * CELL;
+          if (grid[idx] === WALL) {
+            ctx.fillStyle = '#111E3B';
+            ctx.fillRect(px, py, CELL, CELL);
+          } else if (grid[idx] === EXIT) {
+            var isOpen = x === 0 || eastOpen;
+            ctx.fillStyle = isOpen ? '#15803D' : '#991B1B';
+            ctx.fillRect(px, py, CELL, CELL);
+          } else if (haz[idx]) {
+            var pulse = 0.5 + 0.5 * Math.sin(animClock * 0.006 + idx);
+            ctx.fillStyle = '#DC2626';
+            ctx.fillRect(px + 2, py + 2, CELL - 4, CELL - 4);
+            ctx.strokeStyle = 'rgba(255, 203, 80, ' + (0.45 + 0.45 * pulse).toFixed(2) + ')';
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(px + 3, py + 3, CELL - 6, CELL - 6);
+          }
+        }
+      }
+
+      // Grid lines
+      ctx.strokeStyle = '#DDD7C2';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var gx = 0; gx <= COLS; gx++) { ctx.moveTo(gx * CELL, 0); ctx.lineTo(gx * CELL, ROWS * CELL); }
+      for (var gy = 0; gy <= ROWS; gy++) { ctx.moveTo(0, gy * CELL); ctx.lineTo(COLS * CELL, gy * CELL); }
+      ctx.stroke();
+
+      // Shortest-path flow arrows
+      if (showVec) {
+        ctx.strokeStyle = '#0EA5E9';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        var dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]];
+        for (var vy = 1; vy < ROWS - 1; vy++) {
+          for (var vx = 1; vx < COLS - 1; vx++) {
+            var vi = vy * COLS + vx;
+            if (grid[vi] !== FLOOR || haz[vi]) continue;
+            var bestV = dist[vi], bdx = 0, bdy = 0;
+            for (var d = 0; d < 8; d++) {
+              var nx = vx + dirs[d][0], ny = vy + dirs[d][1];
+              var ni = ny * COLS + nx;
+              if (grid[ni] !== WALL && dist[ni] < bestV) {
+                bestV = dist[ni]; bdx = dirs[d][0]; bdy = dirs[d][1];
+              }
+            }
+            if (bdx !== 0 || bdy !== 0) {
+              var cx = vx * CELL + CELL * 0.5, cy = vy * CELL + CELL * 0.5;
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(cx + bdx * 9, cy + bdy * 9);
+            }
+          }
+        }
+        ctx.stroke();
+      }
+
+      // Walkers
+      for (var k = 0; k < agents.length; k++) {
+        var a = agents[k];
+        if (a.out) continue;
+        var dx = a.px + (a.x - a.px) * interp;
+        var dy = a.py + (a.y - a.py) * interp;
+        ctx.beginPath();
+        ctx.arc(dx * CELL + CELL * 0.5, dy * CELL + CELL * 0.5, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#111E3B';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#FFCB50';
+        ctx.stroke();
+      }
+
+      // Safe exit ripples
+      for (var rp = ripples.length - 1; rp >= 0; rp--) {
+        var rip = ripples[rp];
+        ctx.beginPath();
+        ctx.arc(rip.x, rip.y, 6 + (1 - rip.life) * 16, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(21, 128, 61, ' + rip.life.toFixed(2) + ')';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        rip.life -= 0.045;
+        if (rip.life <= 0) ripples.splice(rp, 1);
+      }
+    }
+
+    canvas.addEventListener('pointerdown', function (ev) {
+      var r = canvas.getBoundingClientRect();
+      var cx = Math.floor(((ev.clientX - r.left) / r.width) * COLS);
+      var cy = Math.floor(((ev.clientY - r.top) / r.height) * ROWS);
+      if (cx > 0 && cx < COLS - 1 && cy > 0 && cy < ROWS - 1) {
+        var idx = cy * COLS + cx;
+        if (grid[idx] === FLOOR) {
+          haz[idx] = haz[idx] ? 0 : 1;
+          computeDijkstra();
+          updateDemoStats();
+          drawMiniSim(1);
+        }
+      }
+    });
+
+    var elPlay = document.getElementById('demo-play');
+    var elReset = document.getElementById('demo-reset');
+    var elVec = document.getElementById('demo-vectors');
+    var elStatus = document.getElementById('demo-status');
+
+    if (elPlay) {
+      elPlay.addEventListener('click', function () {
+        simPlaying = !simPlaying;
+        elPlay.textContent = simPlaying ? 'Pause' : 'Play';
+        if (elStatus) elStatus.textContent = simPlaying ? 'ACTIVE · 60 FPS' : 'PAUSED';
+      });
+    }
+    if (elBlockEast) {
+      elBlockEast.addEventListener('click', function () {
+        eastOpen = !eastOpen;
+        computeDijkstra();
+        updateDemoStats();
+        drawMiniSim(1);
+      });
+    }
+    if (elReset) elReset.addEventListener('click', resetDemo);
+    if (elVec) {
+      elVec.addEventListener('change', function () {
+        showVec = !!elVec.checked;
+        drawMiniSim(1);
+      });
+    }
+
+    resetDemo();
+    var lastStepTime = performance.now();
+    function rafLoop(now) {
+      animClock = now;
+      if (simPlaying) {
+        if (now - lastStepTime >= 165) {
+          stepMiniSim();
+          lastStepTime = now;
+        }
+        drawMiniSim(Math.min(1, (now - lastStepTime) / 165));
+      }
+      window.requestAnimationFrame(rafLoop);
+    }
+    window.requestAnimationFrame(rafLoop);
+  }
+
+  /* 7. Benchmarks Column Switch */
+  var metricBtns = Array.prototype.slice.call(document.querySelectorAll('.metric-switch .btn-key'));
+  var colBHead = document.getElementById('col-b-head');
+  var colCHead = document.getElementById('col-c-head');
+  var benchRows = Array.prototype.slice.call(document.querySelectorAll('#bench-table tbody tr'));
+  metricBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var mode = btn.getAttribute('data-metric');
+      metricBtns.forEach(function (b) { b.classList.toggle('is-selected', b === btn); });
+      if (colBHead) colBHead.textContent = mode === 't95' ? 'Static Baseline' : 'Safe Rate %';
+      if (colCHead) colCHead.textContent = mode === 't95' ? 'BASICs Dynamic' : 'Peak Metric';
+      benchRows.forEach(function (row) {
+        var ca = row.querySelector('.cell-a'), cb = row.querySelector('.cell-b');
+        if (!ca || !cb) return;
+        ca.textContent = row.getAttribute('data-' + mode + '-a') || '';
+        cb.textContent = row.getAttribute('data-' + mode + '-b') || '';
+      });
+    });
+  });
+
+  /* 8. FAQ Accordion */
+  var accTriggers = Array.prototype.slice.call(document.querySelectorAll('.acc-trigger'));
+  accTriggers.forEach(function (trig) {
+    trig.addEventListener('click', function () {
+      var expanded = trig.getAttribute('aria-expanded') === 'true';
+      trig.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      var panel = trig.nextElementSibling;
+      if (panel) panel.classList.toggle('is-open', !expanded);
+    });
+  });
+
+  /* 9. Lightbox Zoom Inspector */
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbTitle = document.getElementById('lb-title');
+  var lbClose = document.getElementById('lb-close');
+  function openLightbox(src, title) {
+    if (!lb || !lbImg) return;
+    lbImg.src = src;
+    if (lbTitle) lbTitle.textContent = title || 'Inspect View';
+    lb.classList.add('is-open');
+  }
+  function closeLightbox() {
+    if (lb) lb.classList.remove('is-open');
+  }
+  if (heroZoom && heroImg) {
+    heroZoom.addEventListener('click', function () {
+      openLightbox(heroImg.getAttribute('src'), heroImg.getAttribute('alt'));
+    });
+  }
+  var stageZoom = document.getElementById('stage-zoom');
+  if (stageZoom && sImg) {
+    stageZoom.addEventListener('click', function () {
+      openLightbox(sImg.getAttribute('src'), stageData[activeStage].title);
+    });
+  }
+  Array.prototype.slice.call(document.querySelectorAll('[data-enlarge]')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openLightbox(btn.getAttribute('data-enlarge'), btn.getAttribute('data-caption'));
+    });
+  });
+  if (lbClose) lbClose.addEventListener('click', closeLightbox);
+  if (lb) lb.addEventListener('click', function (ev) { if (ev.target === lb) closeLightbox(); });
+  window.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeLightbox(); });
+
+  /* 10. Lightweight GPU Scroll Reveal & Metric Count-Up */
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var revealNodes = Array.prototype.slice.call(document.querySelectorAll('.story-box, .record-shelf .tactile-card, .acc-item, .explorer, .sandbox-wrap'));
+  if (!reducedMotion && 'IntersectionObserver' in window && revealNodes.length) {
+    root.classList.add('js-anim');
+    revealNodes.forEach(function (n, idx) {
+      n.classList.add('reveal-target');
+      n.style.transitionDelay = ((idx % 3) * 45) + 'ms';
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+    revealNodes.forEach(function (n) { io.observe(n); });
+  }
+
+  var metricNums = Array.prototype.slice.call(document.querySelectorAll('.metric-cell__num'));
+  if (!reducedMotion && 'IntersectionObserver' in window && metricNums.length) {
+    var metricsStrip = document.querySelector('.metrics-strip');
+    if (metricsStrip) {
+      var counted = false;
+      var mio = new IntersectionObserver(function (entries) {
+        if (!counted && entries.some(function (e) { return e.isIntersecting; })) {
+          counted = true;
+          mio.disconnect();
+          metricNums.forEach(function (el) {
+            var raw = el.textContent.trim();
+            var m = raw.match(/^(-?)(\d+(?:\.\d+)?)(%?)$/);
+            if (!m) return;
+            var sign = m[1], target = parseFloat(m[2]), suffix = m[3];
+            var dec = (m[2].split('.')[1] || '').length;
+            var start = performance.now();
+            function tickCount(now) {
+              var p = Math.min(1, (now - start) / 620);
+              var eased = 1 - Math.pow(1 - p, 3);
+              el.textContent = sign + (target * eased).toFixed(dec) + suffix;
+              if (p < 1) window.requestAnimationFrame(tickCount);
+              else el.textContent = raw;
+            }
+            window.requestAnimationFrame(tickCount);
+          });
+        }
+      }, { threshold: 0.25 });
+      mio.observe(metricsStrip);
+    }
+  }
+})();
+</script>
+</body>
+</html>

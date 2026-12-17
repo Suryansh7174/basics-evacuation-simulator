@@ -1,0 +1,172 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 400;
+      src: url("assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 500;
+      src: url("assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 600;
+      src: url("assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 700;
+      src: url("assets/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #faf7ee;
+      font-family: "IBM Plex Sans", sans-serif;
+      color: #111e3b;
+      overflow: hidden;
+    }
+    .in-subtle-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(21, 38, 65, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(21, 38, 65, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .in-header {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 46px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(21, 38, 65, 0.16);
+      padding-bottom: 18px;
+    }
+    .in-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .in-wm {
+      height: 54px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .in-fullname {
+      font-size: 28px;
+      font-weight: 500;
+      color: #243456;
+    }
+    .in-grid-main {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 146px;
+      bottom: 168px;
+      display: grid;
+      grid-template-columns: 1120px 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .in-frame {
+      position: relative;
+      height: 100%;
+      background: #ffffff;
+      border: 1px solid rgba(21, 38, 65, 0.16);
+      border-radius: 10px;
+      box-shadow: 0 22px 54px rgba(17, 30, 59, 0.08);
+      overflow: hidden;
+    }
+    .in-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .in-list-h {
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+      color: #111e3b;
+    }
+    .in-item {
+      border-top: 1px solid rgba(21, 38, 65, 0.16);
+      padding: 22px 0;
+    }
+    .in-item:last-child {
+      border-bottom: 1px solid rgba(21, 38, 65, 0.16);
+    }
+    .in-item-t {
+      font-size: 30px;
+      font-weight: 600;
+      color: #111e3b;
+      margin-bottom: 6px;
+    }
+    .in-item-d {
+      font-size: 28px;
+      line-height: 1.38;
+      color: #243456;
+    }
+  </style>
+
+  <div id="root" data-composition-id="introduction" data-width="1920" data-height="1080">
+    <div class="in-subtle-grid"></div>
+
+    <div id="in-head" class="in-header" data-hold>
+      <div class="in-brand-left">
+        <img class="in-wm" src="assets/logo/BASICs_Brand_Wordmark.png" alt="BASICS Logo" />
+        <div class="in-fullname">Bi-Layer Automata &amp; Shortest-Path Intelligent Crowd Simulator</div>
+      </div>
+    </div>
+
+    <div class="in-grid-main">
+      <div id="in-frame" class="in-frame" data-hold>
+        <video
+          id="in-vid"
+          class="clip"
+          src="assets/recordings/clip_vercel_live_docs.mp4"
+          data-start="0"
+          data-duration="12"
+          data-media-start="0.4"
+          data-track-index="0"
+          muted
+          playsinline
+          style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;"
+        ></video>
+      </div>
+
+      <div class="in-list">
+        <h2 id="in-lh" class="in-list-h" data-hold>Core objectives</h2>
+        <div id="in-i1" class="in-item" data-hold>
+          <div class="in-item-t">Self-contained &amp; zero backend</div>
+          <p class="in-item-d">Runs locally inside any desktop, tablet, or mobile browser with no cloud dependency.</p>
+        </div>
+        <div id="in-i2" class="in-item" data-hold>
+          <div class="in-item-t">Coupled hazard &amp; crowd logic</div>
+          <p class="in-item-d">Re-routes escape flows continuously as fire, floodwater, and densities evolve.</p>
+        </div>
+        <div id="in-i3" class="in-item" data-hold>
+          <div class="in-item-t">Accessible planning &amp; drills</div>
+          <p class="in-item-d">Helps institutions stress-test exit layouts and signage placement effortlessly.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#in-head", { opacity: 0.9, y: -6 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0);
+    tl.fromTo("#in-frame", { opacity: 0.92, scale: 0.985 }, { opacity: 1, scale: 1, duration: 0.55, ease: "expo.out" }, 0.1);
+    tl.fromTo("#in-lh", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.3);
+    tl.fromTo("#in-i1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 1.2);
+    tl.fromTo("#in-i2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 3.8);
+    tl.fromTo("#in-i3", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 6.4);
+    window.__timelines["introduction"] = tl;
+    tl.seek(0);
+  </script>
+</template>

@@ -1,0 +1,332 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 400;
+      src: url("assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 500;
+      src: url("assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 600;
+      src: url("assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 700;
+      src: url("assets/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-weight: 500;
+      src: url("assets/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #faf7ee;
+      font-family: "IBM Plex Sans", sans-serif;
+      color: #111e3b;
+      overflow: hidden;
+    }
+    .ev-subtle-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(21, 38, 65, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(21, 38, 65, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .ev-head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 44px;
+      border-bottom: 1px solid rgba(21, 38, 65, 0.16);
+      padding-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ev-h1 {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .ev-meta {
+      font-size: 28px;
+      color: #243456;
+    }
+    .ev-body {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 136px;
+      bottom: 168px;
+      display: grid;
+      grid-template-columns: 1080px 1fr;
+      gap: 56px;
+      align-items: stretch;
+    }
+    .ev-sheet {
+      background: #ffffff;
+      border: 1px solid rgba(21, 38, 65, 0.16);
+      border-radius: 10px;
+      box-shadow: 0 22px 54px rgba(17, 30, 59, 0.08);
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .ev-sheet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .ev-ct {
+      font-size: 32px;
+      font-weight: 700;
+    }
+    .ev-legend {
+      display: flex;
+      gap: 24px;
+      font-size: 28px;
+      color: #243456;
+    }
+    .ev-leg-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ev-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+    }
+    .ev-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 0;
+      border-top: 1px solid rgba(21, 38, 65, 0.14);
+    }
+    .ev-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .ev-delta {
+      font-family: "JetBrains Mono", monospace;
+      color: #15803d;
+      font-weight: 600;
+    }
+    .ev-bar-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ev-bar-track {
+      height: 42px;
+      background: #f5f2e8;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .ev-bar-fill {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding-left: 16px;
+      font-size: 28px;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      border-radius: 6px 0 0 6px;
+    }
+    .ev-bar-val {
+      margin-left: 16px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #111e3b;
+      white-space: nowrap;
+    }
+    .ev-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .ev-speed-block {
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(21, 38, 65, 0.18);
+    }
+    .ev-big-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 56px;
+      font-weight: 600;
+      color: #15803d;
+      line-height: 1.05;
+      margin-bottom: 8px;
+    }
+    .ev-big-sub {
+      font-size: 28px;
+      line-height: 1.38;
+      color: #243456;
+    }
+    .ev-use-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #111e3b;
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+    .ev-use-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .ev-use-item {
+      border-top: 1px solid rgba(21, 38, 65, 0.14);
+      padding-top: 14px;
+    }
+    .ev-use-h {
+      font-size: 28px;
+      font-weight: 600;
+      color: #111e3b;
+      margin-bottom: 2px;
+    }
+    .ev-use-p {
+      font-size: 28px;
+      line-height: 1.32;
+      color: #243456;
+    }
+  </style>
+
+  <div id="root" data-composition-id="evaluation" data-width="1920" data-height="1080">
+    <div class="ev-subtle-grid"></div>
+
+    <div id="ev-head" class="ev-head" data-hold>
+      <h2 class="ev-h1">Measured speedup &amp; practical use</h2>
+      <div class="ev-meta">600 paired simulations &middot; 100 trials per layout</div>
+    </div>
+
+    <div class="ev-body">
+      <div id="ev-sheet" class="ev-sheet" data-hold>
+        <div class="ev-sheet-top">
+          <span class="ev-ct">Mean 95% escape time (T_95 ticks)</span>
+          <div class="ev-legend">
+            <div class="ev-leg-item">
+              <div class="ev-swatch" style="background: #64748b;"></div>
+              <span>Static</span>
+            </div>
+            <div class="ev-leg-item">
+              <div class="ev-swatch" style="background: #15803d;"></div>
+              <span>BASICS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ev-row">
+          <div class="ev-row-top">
+            <span>School Campus (Fire, N=200)</span>
+            <span class="ev-delta">-52.3% &middot; 97.81% safe</span>
+          </div>
+          <div class="ev-bar-pair">
+            <div class="ev-bar-track">
+              <div id="ev-b1-s" class="ev-bar-fill" style="width: 65%; background: #64748b;">Static</div>
+              <span class="ev-bar-val">215.6 t</span>
+            </div>
+            <div class="ev-bar-track">
+              <div id="ev-b1-d" class="ev-bar-fill" style="width: 31%; background: #15803d;">BASICS</div>
+              <span class="ev-bar-val">102.8 t</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ev-row">
+          <div class="ev-row-top">
+            <span>Coastal Flood Ward (Flood, N=200)</span>
+            <span class="ev-delta">-65.5% &middot; 99.54% safe</span>
+          </div>
+          <div class="ev-bar-pair">
+            <div class="ev-bar-track">
+              <div id="ev-b2-s" class="ev-bar-fill" style="width: 82%; background: #64748b;">Static</div>
+              <span class="ev-bar-val">272.1 t</span>
+            </div>
+            <div class="ev-bar-track">
+              <div id="ev-b2-d" class="ev-bar-fill" style="width: 28%; background: #15803d;">BASICS</div>
+              <span class="ev-bar-val">94.0 t</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ev-row">
+          <div class="ev-row-top">
+            <span>Auditorium Hall (Fire, N=300)</span>
+            <span class="ev-delta">-61.4% &middot; 99.95% safe</span>
+          </div>
+          <div class="ev-bar-pair">
+            <div class="ev-bar-track">
+              <div id="ev-b3-s" class="ev-bar-fill" style="width: 65%; background: #64748b;">Static</div>
+              <span class="ev-bar-val">216.1 t</span>
+            </div>
+            <div class="ev-bar-track">
+              <div id="ev-b3-d" class="ev-bar-fill" style="width: 25%; background: #15803d;">BASICS</div>
+              <span class="ev-bar-val">83.5 t</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ev-right">
+        <div id="ev-spd" class="ev-speed-block" data-hold>
+          <div class="ev-big-num">0.34–0.44 ms</div>
+          <div class="ev-big-sub">
+            Combined compute per tick across hazard spread, crowd motion, and Dijkstra updates.
+          </div>
+        </div>
+
+        <div>
+          <div id="ev-uh" class="ev-use-title" data-hold>Applicable use cases</div>
+          <div class="ev-use-list">
+            <div id="ev-u1" class="ev-use-item" data-hold>
+              <div class="ev-use-h">Signage &amp; bottleneck audits</div>
+              <p class="ev-use-p">Spot stairwells and corridors that overload when exits lock.</p>
+            </div>
+            <div id="ev-u2" class="ev-use-item" data-hold>
+              <div class="ev-use-h">Campus &amp; venue drill planning</div>
+              <p class="ev-use-p">Compare egress layouts across schools, halls, and transit lobbies.</p>
+            </div>
+            <div id="ev-u3" class="ev-use-item" data-hold>
+              <div class="ev-use-h">Urban flood shelter routing</div>
+              <p class="ev-use-p">Model low-lying runoff zones toward elevated safe shelters.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#ev-head", { opacity: 0.9, y: -6 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0);
+    tl.fromTo("#ev-sheet", { opacity: 0.9, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.1);
+    tl.fromTo(["#ev-b1-s", "#ev-b2-s", "#ev-b3-s"], { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.65, stagger: 0.1, ease: "power3.out" }, 0.5);
+    tl.fromTo(["#ev-b1-d", "#ev-b2-d", "#ev-b3-d"], { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.7, stagger: 0.12, ease: "expo.out" }, 1.05);
+
+    tl.fromTo("#ev-spd", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 2.6);
+    tl.fromTo("#ev-uh", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35 }, 4.2);
+    tl.fromTo("#ev-u1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 4.6);
+    tl.fromTo("#ev-u2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 6.4);
+    tl.fromTo("#ev-u3", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 7.6);
+    window.__timelines["evaluation"] = tl;
+    tl.seek(0);
+  </script>
+</template>

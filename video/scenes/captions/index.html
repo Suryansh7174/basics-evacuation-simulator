@@ -1,0 +1,81 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-weight: 500;
+      src: url("assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .cap-group {
+      position: absolute;
+      left: 140px;
+      right: 140px;
+      bottom: 56px;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+    }
+    .cap-pill {
+      display: inline-block;
+      background: rgba(17, 30, 59, 0.92);
+      color: #faf7ee;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(17, 30, 59, 0.18);
+      padding: 13px 28px;
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.3;
+      max-width: 1520px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div id="cap_1a" class="cap-group"><span class="cap-pill">Static signs stay frozen when smoke or floodwater spreads,</span></div>
+    <div id="cap_1b" class="cap-group"><span class="cap-pill">sending crowds straight into blocked doors and bottlenecks.</span></div>
+    <div id="cap_2a" class="cap-group"><span class="cap-pill">BASICS — Bi-Layer Automata &amp; Shortest-path Intelligent Crowd Simulator —</span></div>
+    <div id="cap_2b" class="cap-group"><span class="cap-pill">adapts escape routes dynamically inside one offline tool for drills and planning.</span></div>
+    <div id="cap_3a" class="cap-group"><span class="cap-pill">Stage 1 evolves fire smoke and flood depth across a spatial grid.</span></div>
+    <div id="cap_3b" class="cap-group"><span class="cap-pill">Stage 2 steers up to 400 walkers smoothly through congestion fields.</span></div>
+    <div id="cap_3c" class="cap-group"><span class="cap-pill">Stage 3 updates Dijkstra paths while vision maps floorplans into grids.</span></div>
+    <div id="cap_4a" class="cap-group"><span class="cap-pill">Drop hazards or close doors mid-run to watch crowd streams divert immediately.</span></div>
+    <div id="cap_4b" class="cap-group"><span class="cap-pill">Split-screen compares static signage against dynamic routing across real layouts.</span></div>
+    <div id="cap_5a" class="cap-group"><span class="cap-pill">100 paired trials per map cut T95 escape times by 52.3% to 65.5%</span></div>
+    <div id="cap_5b" class="cap-group"><span class="cap-pill">in under 0.5 ms/tick — aiding signage audits, drills, and flood readiness.</span></div>
+    <div id="cap_6a" class="cap-group"><span class="cap-pill">Built for schools, halls, transit hubs, and planners on any tablet or phone offline.</span></div>
+    <div id="cap_6b" class="cap-group"><span class="cap-pill">Explore the interactive platform at basics-escape.vercel.app</span></div>
+  </div>
+
+  <script>
+    const cues = [
+      ["#cap_1a", 0.35, 3.714],
+      ["#cap_1b", 3.854, 7.039],
+      ["#cap_2a", 8.35, 13.112],
+      ["#cap_2b", 13.252, 18.077],
+      ["#cap_3a", 20.35, 26.195],
+      ["#cap_3b", 26.335, 31.11],
+      ["#cap_3c", 31.25, 37.424],
+      ["#cap_4a", 43.35, 49.32],
+      ["#cap_4b", 49.46, 55.113],
+      ["#cap_5a", 60.35, 66.97],
+      ["#cap_5b", 67.11, 71.653],
+      ["#cap_6a", 75.35, 81.049],
+      ["#cap_6b", 81.189, 85.715],
+    ];
+    const tl = gsap.timeline({ paused: true });
+    for (const [sel, start, end] of cues) {
+      tl.set(sel, { visibility: "visible", opacity: 0 }, Math.max(0, start - 0.02));
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, start);
+      tl.to(sel, { opacity: 0, duration: 0.12, ease: "power2.in" }, end - 0.12);
+      tl.set(sel, { opacity: 0, visibility: "hidden" }, end);
+    }
+    window.__timelines["captions"] = tl;
+    tl.seek(0);
+  </script>
+</template>

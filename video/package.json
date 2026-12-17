@@ -1,0 +1,11 @@
+{
+  "name": "basics-demo-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.46 preview",
+    "check": "npx --yes hyperframes@0.10.46 check --json",
+    "lint": "npx --yes hyperframes@0.10.46 lint",
+    "render": "npx --yes hyperframes@0.10.46 render --quality delivery --low-memory-mode -o exports/BASICS_FINAL.mp4"
+  }
+}

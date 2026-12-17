@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF7EE" />
+    <link rel="icon" type="image/png" href="/src/assets/basics-logo.png" />
+    <title>BASICs — Bi-Layer Automata &amp; Shortest-path Intelligent Crowd Simulator</title>
+    <meta
+      name="description"
+      content="Offline 4-stage computational modeling simulator coupling Cellular Automata hazards, Potential Energy Field crowds, Dynamic Dijkstra routing, and Monte Carlo evaluation."
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script data-dev-redirect>
+      if (window.location.protocol === 'file:') {
+        window.location.replace('./dist/index.html');
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

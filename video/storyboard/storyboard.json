@@ -1,0 +1,81 @@
+{
+  "project": "BASICS — 90-Second Product Demonstration (Editorial Edition)",
+  "spec": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration_sec": 90.0,
+    "aspect": "16:9",
+    "format": "H.264 + AAC MP4"
+  },
+  "visual_system": {
+    "aesthetic": "Architectural Editorial Documentary",
+    "palette": {
+      "canvas": "#FAF7EE",
+      "ink_primary": "#111E3B",
+      "ink_secondary": "#243456",
+      "accent_safe": "#15803D",
+      "accent_hazard": "#B91C1C"
+    },
+    "typography": {
+      "display_sans": "IBM Plex Sans",
+      "telemetry_mono": "JetBrains Mono (equations & numerals only)"
+    }
+  },
+  "scenes": [
+    {
+      "id": "opening",
+      "title": "Scene 1 — Problem: Frozen Exit Signage",
+      "start": 0.0,
+      "duration": 8.0,
+      "cues": ["scene_1a", "scene_1b"],
+      "visuals": "Left editorial typography paired with Figma 3D isometric before/after diorama revealing blocked corridor bottleneck vs adaptive detour.",
+      "assets_used": ["assets/illustrations/slide3_3d_scenario.png"]
+    },
+    {
+      "id": "introduction",
+      "title": "Scene 2 — BASICS Overview & Objectives",
+      "start": 8.0,
+      "duration": 12.0,
+      "cues": ["scene_2a", "scene_2b"],
+      "visuals": "Genuine live companion platform recording framed cleanly beside hairline-separated Core Objectives (offline self-contained execution, coupled hazard/crowd routing, accessible drill planning).",
+      "assets_used": ["assets/logo/BASICs_Brand_Wordmark.png", "assets/recordings/clip_vercel_live_docs.mp4"]
+    },
+    {
+      "id": "architecture",
+      "title": "Scene 3 — Four Synchronized Stages",
+      "start": 20.0,
+      "duration": 23.0,
+      "cues": ["scene_3a", "scene_3b", "scene_3c"],
+      "visuals": "Vertical editorial timeline spine gliding from Stage 1 Hazard CA -> Stage 2 Potential Field Crowd -> Stage 3 Dynamic Dijkstra -> Stage 4 Offline Floorplan Vision Scanner, synced with real app captures.",
+      "assets_used": ["assets/recordings/clip_vercel_live_docs.mp4", "assets/recordings/clip_crowd_vectors.mp4", "assets/screenshots/basics-cv-scanner.png"]
+    },
+    {
+      "id": "demonstration",
+      "title": "Scene 4 — Live Split-Screen Rerouting",
+      "start": 43.0,
+      "duration": 17.0,
+      "cues": ["scene_4a", "scene_4b"],
+      "visuals": "Full-viewport Split-Screen recordings showing School Fire injection rerouting and Odisha Coastal Flood runoff toward elevated shelters.",
+      "assets_used": ["assets/recordings/clip_kv_split_live.mp4", "assets/recordings/clip_odisha_flood_live.mp4"]
+    },
+    {
+      "id": "evaluation",
+      "title": "Scene 5 — Verified Performance & Applications",
+      "start": 60.0,
+      "duration": 15.0,
+      "cues": ["scene_5a", "scene_5b"],
+      "visuals": "Grouped benchmark chart from 600 paired simulations (-52.3% to -65.5% T95 speedup, 0.34-0.44 ms/tick) alongside practical applications: signage audits, campus drills, and urban flood shelter planning.",
+      "assets_used": []
+    },
+    {
+      "id": "closing",
+      "title": "Scene 6 — Universal Offline Deployment & URL",
+      "start": 75.0,
+      "duration": 15.0,
+      "cues": ["scene_6a", "scene_6b"],
+      "visuals": "Clean brand wordmark, deployment breadth across schools/civic halls/transit hubs, and clear platform URL basics-escape.vercel.app.",
+      "assets_used": ["assets/logo/BASICs_Brand_Wordmark.png"]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+﻿node_modules/
+dist/
+.vite/
+.hyperframes/
+.taste-skill/
+__pycache__/
+*.pyc
+
+video/exports/*.mp4
