@@ -1,5 +1,7 @@
 {
   "title": "BASICs: Bi-Layer Cellular Automata and Periodically Recomputed Dynamic-Weight Reverse Multi-Source Dijkstra Routing for Offline Multi-Hazard Evacuation Planning",
+  "version": "1.2.0",
+  "doi": "10.5281/zenodo.25763471",
   "upload_type": "software",
   "description": "Offline-first, zero-backend evacuation simulation engine, synthetic benchmark datasets (4,200 simulation execution records across 3,425 unique configurations plus 34 synthetic verification rows), and Python survival-analysis and figure-reproduction scripts. Mean headless per-tick engine compute in the committed reference benchmark (app/benchmark_results.csv) is 0.343-0.436 ms/tick in dynamic mode (hardware-dependent; excludes rendering and browser IPC). Dual-licensed: software source code is licensed under MIT (LICENSE); generated datasets, tables, figures, and supplementary documentation are licensed under CC-BY-4.0 (DATA_LICENSE). Copyright (c) 2026 Suryansh Kabisatpathy and Swayangjeet Nayak.",
   "creators": [

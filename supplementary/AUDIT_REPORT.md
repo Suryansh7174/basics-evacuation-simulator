@@ -91,4 +91,4 @@ Dynamic per-scenario sum means: `kv_school_campus = 0.4358 ms`, `odisha_flood_wa
 - **External R verification (completed & reproducible)**: Verified against R `4.3.3` / `survival 3.5-8` with standalone script, captured `sessionInfo()`, and JSON output (see Section 4).
 
 ### Still remaining before journal submission
-1. **New release & Zenodo archival DOI sync**: Cut a new release tag (e.g., `v1.2.0`) from `main`, connect GitHub to Zenodo to mint a permanent DOI (optionally adding a separate linked `CC-BY-4.0` dataset deposit), and synchronize version, DOI, authors, and title across `CITATION.cff`, `.zenodo.json`, `README.md`, and the manuscript.
+1. **Paper PDF DOI sync**: Release `v1.2.0` (`addcffd`) is published on GitHub and archived on Zenodo under permanent DOI `10.5281/zenodo.25763471`, and `CITATION.cff`, `.zenodo.json`, `README.md`, and `supplementary/AUDIT_REPORT.md` are synced to `1.2.0` / `10.5281/zenodo.25763471`. Only the compiled manuscript PDF (`BASICs_Research_Paper_IEEE.pdf`) remains to be rebuilt from source with the permanent DOI.

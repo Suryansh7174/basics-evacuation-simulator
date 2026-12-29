@@ -18,5 +18,6 @@ keywords:
   - flood runoff modeling
   - survival analysis
 license: MIT
-version: "1.1.0"
+version: "1.2.0"
+doi: "10.5281/zenodo.25763471"
 date-released: "2026-12-29"
