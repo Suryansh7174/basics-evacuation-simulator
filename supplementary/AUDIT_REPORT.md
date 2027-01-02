@@ -1,5 +1,7 @@
 # BASICs Repository Audit Report
 
+> **Scope note (historical `v1.2.0` / `v1.3.0` core-dataset audit):** This file documents the core 4,200-row datasets, `v1.2.0`/`v1.3.0` reproduction runs, and R `survival::survfit` cross-checks inside the repository tree. For the **`v1.4.2` manuscript Engineering Supplement** (6,000-run lineage, full-room Test 4, `K = 8` bin-level Weidmann RMSE/MAPE & active-tick denominator, live Zenodo `10.5281/zenodo.25898037` inventory, and 2025-2026 DOI verification), see `SUPPLEMENT_ENGINEERING_AUDIT.md` attached to [GitHub Release `v1.4.2`](https://github.com/Suryansh7174/basics-evacuation-simulator/releases/tag/v1.4.2).
+
 ## 1. Dataset Validation & Execution Accounting (`analysis/dataset_audit.json`)
 
 All six primary/extended simulation CSVs were validated by `analysis/validate_datasets.py`:
